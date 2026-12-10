@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: michu-api
+    runtime: node
+    plan: free
+    buildCommand: node tools/build-db.js
+    startCommand: node server.js
+    healthCheckPath: /api/v1/meta
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0

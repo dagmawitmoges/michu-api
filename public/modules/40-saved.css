@@ -1,0 +1,7 @@
+/* Saved stays */
+.heart { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0;
+  background: rgba(255,255,255,.9); color: #b9b9b9; font-size: 18px; line-height: 1; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.heart:hover { transform: scale(1.08); }
+.heart[aria-pressed="true"] { color: var(--warm); }
+.save-room { width: 100%; }
+.save-room[aria-pressed="true"] { color: var(--warm); border-color: var(--warm); }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Michu</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <a href="#/" class="brand" aria-label="Michu home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M3 15 16 4l13 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 14v13h18V14" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 27v-7h6v7" fill="currentColor"/></svg>
+      <span><b>michu</b></span>
+    </a>
+    <form class="search" id="search" autocomplete="off">
+      <label class="seg where">
+        <span>Where</span>
+        <input name="where" placeholder="Search destinations" list="suggest">
+        <datalist id="suggest"></datalist>
+      </label>
+      <label class="seg"><span>Check in</span><input type="date" name="in"></label>
+      <label class="seg"><span>Check out</span><input type="date" name="out"></label>
+      <label class="seg guests"><span>Guests</span><input type="number" name="guests" min="1" max="16" value="1"></label>
+      <button class="go" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <nav class="nav" id="nav"></nav>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer class="foot">Michu · prototype · listing data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

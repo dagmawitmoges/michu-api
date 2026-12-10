@@ -1,0 +1,101 @@
+[
+  {
+    "message": "Import Ethiopian stays and towns from OpenStreetMap",
+    "paths": [
+      ".gitignore",
+      "data/import-osm.js",
+      "data/raw/osm_ethiopia_stays.json",
+      "data/raw/osm_ethiopia_towns.json",
+      "data/ethiopia.json"
+    ]
+  },
+  {
+    "message": "Add the server core and the listings API (search, suggest, home, detail)",
+    "paths": [
+      "server.js",
+      "lib/context.js",
+      "lib/features/10-listings.js"
+    ]
+  },
+  {
+    "message": "Add the web front end: home, search with map and room pages",
+    "paths": [
+      "public/index.html",
+      "public/app.js",
+      "public/styles.css"
+    ]
+  },
+  {
+    "message": "Add Wikimedia Commons photos with credits",
+    "paths": [
+      "data/fetch-photos.js",
+      "data/filter-photos.js",
+      "data/photos.json",
+      "lib/features/20-photos.js"
+    ]
+  },
+  {
+    "message": "Add booking requests and My trips",
+    "paths": [
+      "lib/features/30-requests.js",
+      "public/modules/10-requests.js",
+      "public/modules/10-requests.css"
+    ]
+  },
+  {
+    "message": "Add host listings: new listings, claims, photos, prices and inbox",
+    "paths": [
+      "lib/features/40-host.js",
+      "public/modules/20-host.js",
+      "public/modules/20-host.css"
+    ]
+  },
+  {
+    "message": "Add admin review of host submissions",
+    "paths": [
+      "lib/features/50-admin.js",
+      "public/modules/30-admin.js"
+    ]
+  },
+  {
+    "message": "Add saved stays",
+    "paths": [
+      "public/modules/40-saved.js",
+      "public/modules/40-saved.css"
+    ]
+  },
+  {
+    "message": "Add guest reviews and ratings",
+    "paths": [
+      "lib/features/60-reviews.js",
+      "public/modules/50-reviews.js",
+      "public/modules/50-reviews.css"
+    ]
+  },
+  {
+    "message": "Add a SQLite database and the read-only Michu API v1 with docs",
+    "paths": [
+      ".gitignore",
+      "tools/build-db.js",
+      "tools/api-key.js",
+      "lib/features/70-api-v1.js",
+      "docs/architecture.md",
+      "docs/api-v1.md"
+    ]
+  },
+  {
+    "message": "Add a collector for public facts from hotels' own websites",
+    "paths": [
+      "tools/collect-websites.js",
+      "tools/build-db.js"
+    ]
+  },
+  {
+    "message": "Add README and research notes",
+    "paths": [
+      "README.md",
+      "FINDINGS.md",
+      "LICENSE"
+    ]
+  }
+]

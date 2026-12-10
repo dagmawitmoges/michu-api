@@ -1,0 +1,12 @@
+data/admin-key.txt
+data/hosts.json
+data/requests.json
+data/reviews.json
+data/*.tmp
+data/uploads/
+data/raw/photos.unfiltered.json
+.claude/
+node_modules/
+tools/publish.log
+data/michu.db*
+data/api-keys.json

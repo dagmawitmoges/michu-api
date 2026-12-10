@@ -1,0 +1,279 @@
+// Michu front end core: router, home, search and listing pages.
+// Feature modules in /modules/*.js add pages and pieces through Michu.routes and Michu.hooks.
+// Listing data © OpenStreetMap contributors (ODbL).
+const app = document.getElementById('app');
+const form = document.getElementById('search');
+
+const Michu = window.Michu = {
+  app, meta: {},
+  routes: [], // { re: /^\/path$/, render: async (match, q) => {} }
+  hooks: {
+    nav: [],         // () => html           header links
+    cardPhoto: [],   // (l) => html          overlay inside a card photo
+    cardBody: [],    // (l) => html          extra line under a card
+    roomSections: [],// (l, q) => html       sections on the listing page
+    roomAside: [],   // (l, q) => html       boxes in the listing side panel
+    homeSide: [],    // (stats) => html      panels at the top of the home sidebar
+    afterRender: [], // (route) => void      bind events after any page renders
+  },
+  api: (p) => fetch(p).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }),
+  send: async (method, url, body) => {
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+    const j = await r.json().catch(() => ({ error: 'Unexpected server reply' }));
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    return j;
+  },
+  esc: (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  fmtDate: (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+  birr: (n) => 'ETB ' + Number(n).toLocaleString('en-US'),
+  stars: (n) => (n ? '★'.repeat(Math.min(5, n)) : ''),
+  run: (name, ...args) => Michu.hooks[name].map((h) => h(...args) || '').join(''),
+};
+const { api, esc, birr, stars, run } = Michu;
+
+// Real photo when there is one, otherwise a drawn placeholder coloured by property type.
+function placeholder(l, variant) {
+  const [bg, fg] = l.palette;
+  const seed = [...l.id].reduce((a, c) => a + c.charCodeAt(0), 0) + variant * 7;
+  const hill = 120 + (seed % 5) * 12;
+  const x = 60 + (seed % 9) * 22;
+  const tall = l.type === 'Hotel' || l.type === 'Apartment';
+  return `<svg viewBox="0 0 400 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Placeholder image">
+    <rect width="400" height="380" fill="${bg}"/>
+    <circle cx="${320 - (seed % 4) * 30}" cy="${70 + variant * 10}" r="28" fill="#fff" opacity=".7"/>
+    <path d="M0 ${hill + 140} Q 120 ${hill + 70} 220 ${hill + 120} T 400 ${hill + 100} V380 H0Z" fill="${fg}" opacity=".35"/>
+    <path d="M0 ${hill + 190} Q 160 ${hill + 140} 400 ${hill + 180} V380 H0Z" fill="${fg}" opacity=".55"/>
+    ${tall
+      ? `<rect x="${x}" y="${hill + 20}" width="110" height="190" fill="#fff" opacity=".92"/>${[0, 1, 2, 3, 4].map((r) => [0, 1, 2].map((c) => `<rect x="${x + 14 + c * 32}" y="${hill + 36 + r * 32}" width="18" height="18" fill="${fg}" opacity=".55"/>`).join('')).join('')}`
+      : `<rect x="${x}" y="${hill + 100}" width="130" height="110" fill="#fff" opacity=".9"/><path d="M${x - 10} ${hill + 102} h150 l-20 -35 h-110z" fill="${fg}"/><rect x="${x + 20}" y="${hill + 130}" width="22" height="22" fill="${fg}" opacity=".6"/><rect x="${x + 60}" y="${hill + 150}" width="22" height="60" fill="${fg}"/>`}
+  </svg>`;
+}
+Michu.photo = function photo(l, variant = 0) {
+  const real = l.photos && l.photos[variant];
+  // data-ph holds the drawn placeholder, swapped in if the real photo fails to load (slow or blocked network).
+  if (real) return `<img src="${esc(real.src)}" alt="Photo of ${esc(l.title)}" loading="lazy" referrerpolicy="no-referrer" data-ph="${esc(placeholder(l, variant))}">`;
+  return placeholder(l, variant);
+};
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || !img.dataset.ph) return;
+  const t = document.createElement('template');
+  t.innerHTML = img.dataset.ph;
+  img.replaceWith(t.content);
+}, true);
+const photo = Michu.photo;
+const credit = (p) => (p.page ? `<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.author)}</a>, ${esc(p.license)}` : esc(p.license));
+
+function readState() {
+  const [route, qs] = location.hash.slice(1).split('?');
+  return { route: route || '/', q: new URLSearchParams(qs || '') };
+}
+Michu.go = function go(route, params) {
+  const qs = new URLSearchParams([...params].filter(([, v]) => v !== '' && v != null)).toString();
+  location.hash = route + (qs ? '?' + qs : '');
+};
+function syncForm(q) {
+  for (const k of ['where', 'in', 'out', 'guests']) form.elements[k].value = q.get(k) || (k === 'guests' ? 1 : '');
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(form);
+  const cur = readState().q;
+  const p = new URLSearchParams();
+  for (const k of ['where', 'in', 'out', 'guests']) p.set(k, f.get(k));
+  if (p.get('guests') === '1') p.delete('guests');
+  for (const k of ['types', 'amenities', 'sort', 'contact', 'photos', 'priced']) if (cur.get(k)) p.set(k, cur.get(k));
+  Michu.go('/s', p);
+});
+form.elements.where.addEventListener('input', async (e) => {
+  const list = await api('/api/suggest?q=' + encodeURIComponent(e.target.value));
+  document.getElementById('suggest').innerHTML = list.map((s) => `<option value="${esc(s.label)}">${esc(s.hint)}</option>`).join('');
+});
+form.elements.in.addEventListener('change', () => {
+  const i = form.elements.in.value, o = form.elements.out;
+  o.min = i; if (o.value && o.value <= i) o.value = '';
+});
+
+const keep = (q) => new URLSearchParams([...q].filter(([k]) => ['in', 'out', 'guests'].includes(k)));
+
+Michu.cardHtml = function cardHtml(l, q = new URLSearchParams()) {
+  return `<a class="card" href="#/rooms/${l.id}?${keep(q)}" data-id="${l.id}">
+    <div class="photo">${photo(l)}${l.stars && !l.owner ? `<span class="badge">${stars(l.stars)}</span>` : ''}${l.photoCount > 1 ? `<span class="count">${l.photoCount} photos</span>` : ''}${run('cardPhoto', l)}</div>
+    <div class="row"><b>${esc(l.type)} in ${esc(l.city)}</b></div>
+    <div class="meta">${esc(l.title)}</div>
+    ${l.nameAm ? `<div class="meta am">${esc(l.nameAm)}</div>` : ''}
+    ${run('cardBody', l)}
+    ${l.priceEtb ? `<div class="price"><b>${birr(l.priceEtb)}</b> night</div>` : `<div class="meta">${l.hasContact ? (l.phone ? '☎ Phone listed' : l.website ? '🌐 Website listed' : '✉ Email listed') : 'No contact details yet'}</div>`}
+  </a>`;
+};
+const cardHtml = Michu.cardHtml;
+
+async function renderHome() {
+  document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
+  const { cities, stats, withPhotos } = await api('/api/home');
+  app.innerHTML = `<div class="hero"><h1>Find a place to stay in Ethiopia</h1>
+      <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p></div>
+    <h2>Popular destinations</h2>
+    <div class="dest">${cities.map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}"><strong>${esc(c.city)}</strong><small>${c.am ? esc(c.am) + ' · ' : ''}${c.count} stays</small></a>`).join('')}</div>
+    <div class="home">
+      <div>${cities.slice(0, 5).map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid four">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}</div>
+      <aside class="side">
+        ${run('homeSide', stats)}
+        <div class="panel">
+          <h3>Michu in numbers</h3>
+          <dl class="nums">
+            <div><dt>${stats.stays.toLocaleString()}</dt><dd>places to stay</dd></div>
+            <div><dt>${stats.towns}</dt><dd>towns</dd></div>
+            <div><dt>${stats.withPhone}</dt><dd>with a phone number</dd></div>
+            <div><dt>${stats.withPhotos}</dt><dd>with photos</dd></div>
+          </dl>
+        </div>
+        <div class="panel">
+          <h3>Browse by type</h3>
+          <ul class="types">${stats.types.map((t) => `<li><a href="#/s?types=${encodeURIComponent(t.type)}">${esc(t.type)}</a><span>${t.count.toLocaleString()}</span></li>`).join('')}</ul>
+        </div>
+        ${withPhotos.length ? `<div class="panel">
+          <h3>With photos</h3>
+          <ul class="mini">${withPhotos.map((l) => `<li><a href="#/rooms/${l.id}"><span class="thumb">${photo(l)}</span><span><b>${esc(l.title)}</b><small>${esc(l.type)} · ${esc(l.city)}</small></span></a></li>`).join('')}</ul>
+          <a class="link" href="#/s?photos=1">See all with photos ›</a>
+        </div>` : ''}
+      </aside>
+    </div>`;
+}
+
+function mapHtml(results) {
+  if (!results.length) return '';
+  const lats = results.map((l) => l.lat), lngs = results.map((l) => l.lng);
+  const [minLa, maxLa, minLo, maxLo] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+  const W = 420, H = 700, pad = 40;
+  const sx = (v) => pad + ((v - minLo) / (maxLo - minLo || 1)) * (W - 2 * pad);
+  const sy = (v) => pad + ((maxLa - v) / (maxLa - minLa || 1)) * (H - 2 * pad);
+  const grid = Array.from({ length: 8 }, (_, i) => `<path d="M0 ${i * 100} H${W}M${i * 60} 0 V${H}" stroke="#e2e2e2" />`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Map of results on this page">${grid}
+    ${results.map((l, i) => `<g class="pin" data-id="${l.id}" transform="translate(${sx(l.lng).toFixed(1)},${sy(l.lat).toFixed(1)})"><rect x="-13" y="-13" width="26" height="26" rx="13"/><text text-anchor="middle" y="4">${i + 1}</text></g>`).join('')}</svg>`;
+}
+
+// A grid of results with paging and a pin map. Also used by modules (e.g. saved stays).
+Michu.resultsHtml = function resultsHtml(data, q, base = '#/s') {
+  const pageLink = (n) => { const p = new URLSearchParams(q); p.set('page', n); return `${base}?${p}`; };
+  return `<div class="layout"><div>
+      <div class="grid">${data.results.map((l) => cardHtml(l, q)).join('')}</div>
+      ${data.pages > 1 ? `<nav class="pager" aria-label="Pages">
+        ${data.page > 1 ? `<a href="${pageLink(data.page - 1)}">‹ Previous</a>` : '<span></span>'}
+        <span>Page ${data.page} of ${data.pages}</span>
+        ${data.page < data.pages ? `<a href="${pageLink(data.page + 1)}">Next ›</a>` : '<span></span>'}</nav>` : ''}
+    </div><div class="map">${mapHtml(data.results)}</div></div>`;
+};
+
+async function renderSearch(q) {
+  const types = (q.get('types') || '').split(',').filter(Boolean);
+  const amen = (q.get('amenities') || '').split(',').filter(Boolean);
+  let data;
+  try { data = await api('/api/search?' + q); }
+  catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  const where = q.get('where');
+  document.title = `${where || 'All stays'} · Michu`;
+  const update = (k, v) => { const p = new URLSearchParams(q); p.delete('page'); v ? p.set(k, v) : p.delete(k); Michu.go('/s', p); };
+  const flag = (id, label) => `<button class="chip" data-flag="${id}" aria-pressed="${q.get(id) === '1'}">${label}</button>`;
+  app.innerHTML = `
+    <div class="chips" role="group" aria-label="Filters">
+      ${Michu.meta.types.map((t) => `<button class="chip" data-type="${esc(t)}" aria-pressed="${types.includes(t)}">${esc(t)}</button>`).join('')}
+      <span class="sep"></span>
+      ${Michu.meta.amenities.map((a) => `<button class="chip" data-amen="${esc(a)}" aria-pressed="${amen.includes(a)}">${esc(a)}</button>`).join('')}
+      ${flag('contact', 'Has contact details')}${flag('photos', 'Has photos')}${flag('priced', 'Has price')}
+      <select id="sort" aria-label="Sort"><option value="">Most complete info</option><option value="rating">Guest rating</option><option value="stars">Star rating</option><option value="price">Lowest price</option><option value="name">Name A–Z</option></select>
+    </div>
+    <h1>${data.count.toLocaleString()} stay${data.count === 1 ? '' : 's'}${where ? ' matching “' + esc(where) + '”' : ' in Ethiopia'}</h1>
+    <p class="sub">${q.get('in') ? `For ${Michu.fmtDate(q.get('in'))} – ${Michu.fmtDate(q.get('out'))}. ` : ''}Prices come from owners who manage their listing; for others, send a request or contact them directly.</p>
+    ${data.count ? Michu.resultsHtml(data, q) : '<p class="empty">No stays match. Try another town or remove a filter.</p>'}`;
+  app.querySelector('#sort').value = q.get('sort') || '';
+  const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]).join(',');
+  app.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => update('types', toggle(types, b.dataset.type))));
+  app.querySelectorAll('[data-amen]').forEach((b) => b.addEventListener('click', () => update('amenities', toggle(amen, b.dataset.amen))));
+  app.querySelectorAll('[data-flag]').forEach((b) => b.addEventListener('click', () => update(b.dataset.flag, q.get(b.dataset.flag) === '1' ? '' : '1')));
+  app.querySelector('#sort').addEventListener('change', (e) => update('sort', e.target.value));
+}
+
+// Hover link between cards and map pins, on any page that has both.
+app.addEventListener('mouseover', (e) => {
+  const el = e.target.closest('.card, .pin');
+  app.querySelectorAll('.hot, .pin.on').forEach((x) => x.classList.remove('hot', 'on'));
+  if (el) app.querySelectorAll(`[data-id="${el.dataset.id}"]`).forEach((x) => x.classList.add(x.matches('.pin') ? 'on' : 'hot'));
+});
+app.addEventListener('click', (e) => {
+  const pin = e.target.closest('.pin');
+  if (pin) app.querySelector(`.card[data-id="${pin.dataset.id}"]`)?.click();
+});
+
+async function renderRoom(id, q) {
+  let l;
+  try { l = await api(`/api/listings/${id}`); }
+  catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  document.title = `${l.title} · Michu`;
+  const contact = [
+    l.phone && `<a href="tel:${esc(l.phone.split(/[;,/]/)[0].trim())}">☎ ${esc(l.phone)}</a>`,
+    l.website && `<a href="${esc(l.website)}" target="_blank" rel="noopener nofollow">🌐 Website</a>`,
+    l.email && `<a href="mailto:${esc(l.email)}">✉ ${esc(l.email)}</a>`,
+  ].filter(Boolean);
+  const facts = [l.stars && `${l.stars}-star`, l.rooms && `${l.rooms} rooms`, l.maxGuests && `up to ${l.maxGuests} guests`, l.operator && `Run by ${esc(l.operator)}`].filter(Boolean);
+  const mapUrl = `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=17/${l.lat}/${l.lng}`;
+  app.innerHTML = `<article class="room" data-id="${l.id}">
+    <h1>${esc(l.title)}</h1>
+    <p class="sub">${l.nameAm ? `<span class="am">${esc(l.nameAm)}</span> · ` : ''}${esc(l.type)} · ${esc(l.area)}, ${esc(l.city)}, Ethiopia ${l.stars ? ' · ' + stars(l.stars) : ''}</p>
+    <div class="gallery n${Math.max(1, Math.min(5, l.photos.length))}">${(l.photos.length ? l.photos.slice(0, 5) : [null]).map((_, v) => `<div>${photo(l, v)}</div>`).join('')}</div>
+    ${l.photos.length ? `<p class="sub small">Photos: ${l.photos.map(credit).join(' · ')}.</p>` : '<p class="sub small">No photos yet. The picture above is a placeholder.</p>'}
+    <div class="room-body">
+      <div>
+        <section><h2 style="margin:0">${esc(l.type)} in ${esc(l.city)}</h2>
+          ${facts.length ? `<p class="sub" style="margin:6px 0 0">${facts.join(' · ')}</p>` : ''}</section>
+        ${l.description ? `<section><p>${esc(l.description)}</p></section>` : ''}
+        ${l.amenities.length ? `<section><h2 style="margin-top:0">Facilities</h2><ul class="amen">${l.amenities.map((a) => `<li>✓ ${esc(a)}</li>`).join('')}</ul></section>` : ''}
+        <section><h2 style="margin-top:0">Location</h2>
+          <p>${l.address ? esc(l.address) + '<br>' : ''}<a href="${mapUrl}" target="_blank" rel="noopener">Open on the map ↗</a></p></section>
+        ${run('roomSections', l, q)}
+        ${l.nearby.length ? `<section><h2 style="margin-top:0">More stays in ${esc(l.city)}</h2><div class="grid">${l.nearby.map((n) => cardHtml(n, q)).join('')}</div></section>` : ''}
+        ${l.osm ? `<p class="sub small">Listing data from <a href="${esc(l.osm)}" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)${l.owner ? ', updated by the owner' : ''}.</p>` : '<p class="sub small">Listed by the owner on Michu.</p>'}
+      </div>
+      <aside class="aside">
+        <div class="book">
+          ${l.priceEtb ? `<div style="margin-bottom:10px"><b style="font-size:22px">${birr(l.priceEtb)}</b> night</div>` : ''}
+          <h2 style="margin:0 0 10px;font-size:19px">Contact the property</h2>
+          ${contact.length ? `<div class="contact">${contact.join('')}</div>` : '<p class="sub">No phone, website or email is listed yet.</p>'}
+        </div>
+        ${run('roomAside', l, q)}
+      </aside>
+    </div></article>`;
+}
+
+async function route() {
+  const { route: r, q } = readState();
+  syncForm(q);
+  for (const m of Michu.routes) {
+    const match = r.match(m.re);
+    if (match) { await m.render(match, q); return done(r); }
+  }
+  const room = r.match(/^\/rooms\/([nwrh][0-9a-z]+)$/);
+  if (room) await renderRoom(room[1], q);
+  else if (r === '/s') await renderSearch(q);
+  else await renderHome();
+  done(r);
+}
+function done(r) {
+  Michu.hooks.afterRender.forEach((h) => h(r));
+  window.scrollTo(0, 0);
+}
+Michu.route = route;
+
+// Load feature modules (with their CSS) in order, then start.
+(async () => {
+  const mods = await api('/api/modules').catch(() => []);
+  for (const m of mods) {
+    if (m.css) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${m.css}">`);
+    await new Promise((resolve) => { const s = document.createElement('script'); s.src = m.js; s.onload = s.onerror = resolve; document.body.appendChild(s); });
+  }
+  Michu.meta = await api('/api/meta');
+  document.getElementById('nav').innerHTML = run('nav');
+  window.addEventListener('hashchange', route);
+  route();
+})();

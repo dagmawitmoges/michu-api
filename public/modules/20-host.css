@@ -1,0 +1,21 @@
+/* Hosts: listing forms, claims and inbox */
+.host-cta { background: var(--warm); color: #fff; border: 0; }
+.host-cta p { margin: 0 0 16px; line-height: 1.45; opacity: .95; }
+.host-cta .btn { background: #fff; color: var(--warm); }
+.host-cta .link { color: #fff; }
+.badge.own { background: var(--warm); color: #fff; }
+.claim { background: #fff4f4; border: 1px solid #f6caca; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.hostnav { flex: none; }
+.tabs { display: flex; gap: 8px; margin: 18px 0 22px; }
+.tabs a { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 15px; }
+.tabs a[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 14px; }
+.checks label { flex-direction: row; align-items: center; font-weight: 400; margin: 0; }
+.upload { display: inline-flex !important; flex-direction: row !important; border: 2px dashed #d0d0d0; border-radius: 12px; padding: 14px 20px; cursor: pointer; color: var(--warm); font-weight: 700 !important; }
+.upload:hover { border-color: var(--warm); }
+.found { list-style: none; padding: 0; margin: 0; } .found li a { display: block; padding: 10px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.found li a:hover b { color: var(--warm); }
+.claiming { margin-bottom: 18px; background: #fff4f4; border-color: #f6caca; }
+.keybox { display: flex; gap: 8px; } .keybox input { flex: 1; font-family: Consolas, monospace; font-size: 13px !important; }
+.inbox { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 12px; }
+.inbox p { margin: 8px 0 0; }

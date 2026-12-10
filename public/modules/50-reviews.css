@@ -1,0 +1,14 @@
+/* Guest reviews */
+.rating { color: var(--ink) !important; font-weight: 600; } .rating span { color: var(--muted); font-weight: 400; }
+.reviews { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; }
+.reviews p { margin: 6px 0 0; line-height: 1.5; }
+.stars { color: var(--warm); letter-spacing: 1px; }
+.reviewform { margin-top: 18px; }
+.pickstars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; margin-bottom: 14px; }
+.pickstars label { margin: 0 !important; cursor: pointer; }
+.pickstars input { position: absolute; opacity: 0; width: 0; }
+.pickstars span { font-size: 32px; color: #d6d6d6; }
+.pickstars label:hover span, .pickstars label:hover ~ label span,
+.pickstars label:has(input:checked) span, .pickstars label:has(input:checked) ~ label span { color: var(--warm); }
+.pickstars input:focus-visible + span { outline: 2px solid var(--warm); border-radius: 4px; }
+@media (max-width: 700px) { .reviews { grid-template-columns: 1fr; } }

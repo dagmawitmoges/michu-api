@@ -1,0 +1,57 @@
+// Michu: dependency-free Node server.
+// Core: static files, uploaded photos and a feature loader. Every feature lives in
+// lib/features/NN-name.js (server) and public/modules/NN-name.js (browser), loaded in name order.
+// Listing data © OpenStreetMap contributors (ODbL 1.0).
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { createContext } = require('./lib/context');
+
+const PORT = process.env.PORT || 5180;
+const PUBLIC = path.join(__dirname, 'public');
+const UPLOADS = path.join(__dirname, 'data', 'uploads');
+const FEATURES = path.join(__dirname, 'lib', 'features');
+const MODULES = path.join(PUBLIC, 'modules');
+
+const ctx = createContext(__dirname);
+const loaded = fs.existsSync(FEATURES) ? fs.readdirSync(FEATURES).filter((f) => f.endsWith('.js')).sort() : [];
+for (const f of loaded) require(path.join(FEATURES, f))(ctx);
+ctx.rebuild();
+
+// The browser asks which feature modules exist, so adding a feature never edits shared files.
+ctx.route('GET', '/api/modules', () => {
+  if (!fs.existsSync(MODULES)) return [];
+  return fs.readdirSync(MODULES).filter((f) => f.endsWith('.js')).sort().map((f) => ({
+    js: `/modules/${f}`,
+    css: fs.existsSync(path.join(MODULES, f.replace(/\.js$/, '.css'))) ? `/modules/${f.replace(/\.js$/, '.css')}` : null,
+  }));
+});
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname.startsWith('/api/')) {
+    try {
+      if (!(await ctx.dispatch(req, res, url))) ctx.send(res, 404, { error: 'Not found' });
+    } catch (e) {
+      if (!e.status) console.error(e);
+      if (!res.writableEnded) ctx.send(res, e.status || 500, { error: e.status ? e.message : 'Server error' });
+    }
+    return;
+  }
+  let file;
+  const up = url.pathname.match(/^\/uploads\/([a-z0-9-]+\.(jpg|png|webp))$/);
+  if (up) file = path.join(UPLOADS, up[1]);
+  else {
+    file = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname));
+    if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+  }
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404); return res.end('Not found'); }
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type.startsWith('text') ? type + '; charset=utf-8' : type, 'X-Content-Type-Options': 'nosniff' });
+    res.end(buf);
+  });
+}).listen(PORT, () => console.log(`Michu running on http://localhost:${PORT} · ${ctx.places.length} places · features: ${loaded.join(', ') || 'none'}`));
