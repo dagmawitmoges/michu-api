@@ -322,7 +322,7 @@ Michu.route = route;
   const wake = setTimeout(() => { app.innerHTML = '<p class="empty">Waking the server up… the free hosting sleeps when idle, this takes up to a minute.</p>'; }, 4000);
   try { Michu.meta = await api('/api/meta'); clearTimeout(wake); }
   catch (e) { clearTimeout(wake); app.innerHTML = '<p class="empty">Michu could not reach the server. Check your connection. <button class="linkbtn" data-reload>Try again</button></p>'; return; }
-  document.getElementById('nav').innerHTML = `${run('navMain')}<button type="button" class="menubtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu">☰</button><div class="menu" id="menu" hidden>${run('nav')}</div>`;
+  document.getElementById('nav').innerHTML = `<div class="links">${run('nav')}</div>${run('navMain')}`;
   window.addEventListener('hashchange', route);
   route();
 })();

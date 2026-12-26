@@ -243,14 +243,12 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .cmpwrap{overflow-x:auto}.cmp{border-collapse:collapse;width:100%}.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.cmp thead th{background:#f6f6f4}
 .chips select{min-height:44px}
 
-/* header: one button and one menu */
-.nav{position:relative;gap:8px}
-.menubtn{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;line-height:1}
-.menubtn:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:8px;z-index:50;display:flex;flex-direction:column}
-.menu[hidden]{display:none}
-.menu .navlink,.menu .linkbtn{display:block;padding:11px 12px;border-radius:8px;text-align:left;text-decoration:none;color:inherit;font:inherit;background:none;border:0;cursor:pointer;width:100%}
-.menu .navlink:hover,.menu .linkbtn:hover{background:#f3f3f1}
-.menu .acct{display:flex;flex-direction:column;border-bottom:1px solid var(--line);margin-bottom:6px;padding-bottom:6px}
-.menu .who{padding:8px 12px;font-weight:700}.menu .who small{display:block;font-weight:400;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.menu #langBtn{color:var(--accent,#0f766e);font-weight:600}
+/* header: links on the top row, search on its own row below */
+.top{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"brand nav" "search search";gap:6px 24px;align-items:center;padding:10px 32px 16px}
+.top .brand{grid-area:brand}.top .nav{grid-area:nav;justify-content:flex-end;gap:10px;flex-wrap:wrap}.top .search{grid-area:search;justify-self:center;width:100%;max-width:860px}
+.nav .links,.nav .acct{display:contents}
+.nav .navlink,.nav .linkbtn{font-size:14px;padding:6px 8px;border-radius:8px;text-decoration:none;color:inherit;background:none;border:0;cursor:pointer;font-family:inherit}
+.nav .navlink:hover,.nav .linkbtn:hover{background:#f3f3f1}
+.nav #langBtn{color:var(--teal-dark,#0f766e);font-weight:600}
+.nav .btn{padding:8px 14px;font-size:14px}
+@media (max-width:700px){.top{padding:8px 14px 12px;gap:4px 10px;grid-template-columns:1fr;grid-template-areas:"brand" "nav" "search"}.top .nav{gap:2px;justify-content:flex-start}.nav .navlink,.nav .linkbtn{padding:6px 5px;font-size:13px}}

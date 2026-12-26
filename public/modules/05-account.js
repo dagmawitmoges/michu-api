@@ -7,10 +7,10 @@
     const el = document.getElementById('acct');
     if (!el) return;
     const u = Michu.user;
-    el.innerHTML = u ? `<div class="who">${esc(u.name)}<small>${esc(u.email)}</small></div>${u.role === 'admin' ? '<a href="#/admin" class="navlink">Admin</a>' : '<a href="#/host" class="navlink">My listings</a>'}<a href="#/account" class="navlink">Account and password</a>`
-      : '<a href="#/signin" class="navlink">Sign in</a><a href="#/register" class="navlink">Create an account</a>';
+    el.innerHTML = u ? `${u.role === 'admin' ? '<a href="#/admin" class="navlink">Admin</a>' : '<a href="#/host" class="navlink">My listings</a>'}<a href="#/account" class="navlink" title="${esc(u.email)}">${esc(u.name.split(' ')[0])}</a>`
+      : '<a href="#/signin" class="navlink">Sign in</a>';
   };
-  Michu.hooks.nav.push(() => '<div id="acct" class="acct"></div>');
+  Michu.hooks.nav.push(() => '<span id="acct" class="acct"></span>');
   Michu.hooks.afterRender.push(paintNav);
 
   // Used by pages that need an account: sends the visitor to sign in, then back.
