@@ -200,3 +200,22 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .gallery.none { display: block; height: auto; max-width: 520px; }
 .gallery.none > div { aspect-ratio: 400 / 300; }
 .gallery.none svg { height: 100%; }
+
+/* town banner, area photo, small helpers */
+.townbanner{position:relative;margin:0 0 18px;min-height:190px;border-radius:16px;background:#0f766e center/cover;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+.townbanner::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,0) 60%)}
+.townbanner figcaption{position:relative;padding:18px 20px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.townbanner figcaption b{font-size:28px;line-height:1.1}
+.townbanner small{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:10px;font-size:11px}
+.townbanner small a{color:#fff}
+.areaphoto{position:relative;margin:0 0 6px;height:320px;border-radius:16px;background:#0f766e center/cover;overflow:hidden}
+.areaphoto figcaption{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:12px;font-size:13px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent,#0f766e);text-decoration:underline;font:inherit;cursor:pointer}
+.footlinks{margin-bottom:6px}.footlinks a{color:inherit}
+.legal{max-width:720px;margin:0 auto;line-height:1.6}.legal h2{margin-top:24px}
+@media (max-width:720px){
+  .townbanner{min-height:140px}.townbanner figcaption b{font-size:22px}
+  .areaphoto{height:210px}
+  .chip,.reserve,.go{min-height:44px}
+  .room-body{display:flex;flex-direction:column}.room-body .aside{order:-1}
+}

@@ -9,3 +9,15 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22.18.0
+      - key: MICHU_ADMIN_KEY
+        generateValue: true   # read it in Render > Environment; it is your admin password
+      - key: MICHU_CONTACT_EMAIL
+        sync: false           # shown on the Help, Privacy and Terms pages
+      # Free plan disks are wiped on every restart: owner listings, requests and reviews are lost.
+      # For real users, upgrade to a paid plan, add a disk and uncomment:
+      # - key: MICHU_DATA_DIR
+      #   value: /var/data
+    # disk:
+    #   name: michu-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

@@ -10,11 +10,12 @@ const { createContext } = require('./lib/context');
 
 const PORT = process.env.PORT || 5180;
 const PUBLIC = path.join(__dirname, 'public');
-const UPLOADS = path.join(__dirname, 'data', 'uploads');
+
 const FEATURES = path.join(__dirname, 'lib', 'features');
 const MODULES = path.join(PUBLIC, 'modules');
 
 const ctx = createContext(__dirname);
+const UPLOADS = path.join(ctx.RUNTIME, 'uploads');
 const loaded = fs.existsSync(FEATURES) ? fs.readdirSync(FEATURES).filter((f) => f.endsWith('.js')).sort() : [];
 for (const f of loaded) require(path.join(FEATURES, f))(ctx);
 ctx.rebuild();
@@ -28,7 +29,7 @@ ctx.route('GET', '/api/modules', () => {
   }));
 });
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.txt': 'text/plain',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 
 http.createServer(async (req, res) => {

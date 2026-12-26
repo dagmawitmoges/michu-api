@@ -10,7 +10,7 @@
 
   Michu.hooks.nav.push(() => '<a href="#/trips" class="navlink">My trips</a>');
 
-  Michu.hooks.roomAside.push((l, q) => `<form class="book request" id="requestForm" data-id="${l.id}">
+  Michu.hooks.roomAside.push((l, q) => !l.owner ? `<div class="book"><h2 style="margin:0 0 6px;font-size:19px">Booking</h2><p class="sub small" style="margin:0">This property does not take requests on Michu yet. ${l.phone || l.email || l.website ? 'Contact them directly above.' : 'We have no contact details for it.'} Is it yours? <a href="#/host">Claim this listing</a> to receive requests here.</p></div>` : `<form class="book request" id="requestForm" data-id="${l.id}">
       <h2 style="margin:0 0 4px;font-size:19px">Request to book</h2>
       <p class="sub small" style="margin:0 0 10px">${l.priceEtb ? 'The property confirms availability and the final price.' : 'No price listed yet. The property replies with a price and availability.'}</p>
       <div class="fields">

@@ -204,9 +204,11 @@ async function renderSearch(q) {
   catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const where = q.get('where');
   document.title = `${where || 'All stays'} · Michu`;
+  const town = where ? await api('/api/town?name=' + encodeURIComponent(where)).catch(() => null) : null;
+  const banner = town && town.photo ? `<figure class="townbanner" style="background-image:url('${esc(town.photo.src)}')"><figcaption><b>${esc(town.town)}${town.am ? ' · ' + esc(town.am) : ''}</b><span>${town.stays} stays${town.owners ? ` · ${town.owners} managed by their owners` : ''}</span></figcaption><small>Photo: <a href="${esc(town.photo.page)}" target="_blank" rel="noopener">${esc(town.photo.author)}</a>, ${esc(town.photo.license)}, via Wikimedia Commons</small></figure>` : '';
   const update = (k, v) => { const p = new URLSearchParams(q); p.delete('page'); v ? p.set(k, v) : p.delete(k); Michu.go('/s', p); };
   const flag = (id, label) => `<button class="chip" data-flag="${id}" aria-pressed="${q.get(id) === '1'}">${label}</button>`;
-  app.innerHTML = `
+  app.innerHTML = `${banner}
     <div class="chips" role="group" aria-label="Filters">
       ${Michu.meta.types.map((t) => `<button class="chip" data-type="${esc(t)}" aria-pressed="${types.includes(t)}">${esc(t)}</button>`).join('')}
       <span class="sep"></span>
@@ -248,11 +250,13 @@ async function renderRoom(id, q) {
   ].filter(Boolean);
   const facts = [l.stars && `${l.stars}-star`, l.rooms && `${l.rooms} rooms`, l.maxGuests && `up to ${l.maxGuests} guests`, l.operator && `Run by ${esc(l.operator)}`].filter(Boolean);
   const mapUrl = `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=17/${l.lat}/${l.lng}`;
+  const dirUrl = `https://www.openstreetmap.org/directions?to=${l.lat}%2C${l.lng}`;
+  const area = !l.photos.length ? await api('/api/town?name=' + encodeURIComponent(l.city)).then((t) => t.photo).catch(() => null) : null;
   app.innerHTML = `<article class="room" data-id="${l.id}">
     <h1>${esc(l.title)}</h1>
     <p class="sub">${l.nameAm ? `<span class="am">${esc(l.nameAm)}</span> · ` : ''}${esc(l.type)} · ${esc(l.area)}, ${esc(l.city)}, Ethiopia ${l.stars ? ' · ' + stars(l.stars) : ''}</p>
-    <div class="gallery n${Math.max(1, Math.min(5, l.photos.length))}${l.photos.length ? '' : ' none'}">${(l.photos.length ? l.photos.slice(0, 5) : [null]).map((_, v) => `<div>${photo(l, v)}</div>`).join('')}</div>
-    ${l.photos.length ? `<p class="sub small">Photos: ${l.photos.map(credit).join(' · ')}.</p>` : '<p class="sub small">No photos yet. The picture above is a placeholder.</p>'}
+    ${area ? `<figure class="areaphoto" style="background-image:url('${esc(area.src)}')"><figcaption>Area photo of ${esc(l.city)}, not this property</figcaption></figure>` : `<div class="gallery n${Math.max(1, Math.min(5, l.photos.length))}${l.photos.length ? '' : ' none'}">${(l.photos.length ? l.photos.slice(0, 5) : [null]).map((_, v) => `<div>${photo(l, v)}</div>`).join('')}</div>`}
+    ${l.photos.length ? `<p class="sub small">Photos: ${l.photos.map(credit).join(' · ')}.</p>` : area ? `<p class="sub small">This property has no photos yet. Area photo: <a href="${esc(area.page)}" target="_blank" rel="noopener">${esc(area.author)}</a>, ${esc(area.license)}, via Wikimedia Commons. Are you the owner? <a href="#/host">Add your photos</a>.</p>` : '<p class="sub small">No photos yet. The picture above is a placeholder.</p>'}
     <div class="room-body">
       <div>
         <section><h2 style="margin:0">${esc(l.type)} in ${esc(l.city)}</h2>
@@ -260,7 +264,7 @@ async function renderRoom(id, q) {
         ${l.description ? `<section><p>${esc(l.description)}</p></section>` : ''}
         ${l.amenities.length ? `<section><h2 style="margin-top:0">Facilities</h2><ul class="amen">${l.amenities.map((a) => `<li>✓ ${esc(a)}</li>`).join('')}</ul></section>` : ''}
         <section><h2 style="margin-top:0">Location</h2>
-          <p>${l.address ? esc(l.address) + '<br>' : ''}<a href="${mapUrl}" target="_blank" rel="noopener">Open on the map ↗</a></p></section>
+          <p>${l.address ? esc(l.address) + '<br>' : ''}<a href="${mapUrl}" target="_blank" rel="noopener">Open on the map ↗</a> · <a href="${dirUrl}" target="_blank" rel="noopener">Directions ↗</a> · <button type="button" class="linkbtn" id="shareBtn">Share</button></p></section>
         ${run('roomSections', l, q)}
         ${l.nearby.length ? `<section><h2 style="margin-top:0">More stays in ${esc(l.city)}</h2><div class="grid">${l.nearby.map((n) => cardHtml(n, q)).join('')}</div></section>` : ''}
         ${l.osm ? `<p class="sub small">Listing data from <a href="${esc(l.osm)}" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)${l.owner ? ', updated by the owner' : ''}.</p>` : '<p class="sub small">Listed by the owner on Michu.</p>'}
@@ -274,6 +278,10 @@ async function renderRoom(id, q) {
         ${run('roomAside', l, q)}
       </aside>
     </div></article>`;
+  app.querySelector('#shareBtn')?.addEventListener('click', async (e) => {
+    const data = { title: l.title + ' · Michu', url: location.href };
+    try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Link copied'; } } catch {}
+  });
 }
 
 async function route() {
@@ -303,7 +311,9 @@ Michu.route = route;
     if (m.css) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${m.css}">`);
     await new Promise((resolve) => { const s = document.createElement('script'); s.src = m.js; s.onload = s.onerror = resolve; document.body.appendChild(s); });
   }
-  Michu.meta = await api('/api/meta');
+  const wake = setTimeout(() => { app.innerHTML = '<p class="empty">Waking the server up… the free hosting sleeps when idle, this takes up to a minute.</p>'; }, 4000);
+  try { Michu.meta = await api('/api/meta'); clearTimeout(wake); }
+  catch (e) { clearTimeout(wake); app.innerHTML = '<p class="empty">Michu could not reach the server. Check your connection. <button class="linkbtn" onclick="location.reload()">Try again</button></p>'; return; }
   document.getElementById('nav').innerHTML = run('nav');
   window.addEventListener('hashchange', route);
   route();

@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Michu</title>
+  <title>Michu · Find a place to stay in Ethiopia</title>
+  <meta name="description" content="Michu helps you find hotels, lodges and guest houses in 118 towns across Ethiopia, and send a booking request straight to the owner.">
+  <meta property="og:title" content="Michu · Find a place to stay in Ethiopia">
+  <meta property="og:description" content="Browse 2,000+ stays in 118 Ethiopian towns and request a booking directly from the owner.">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/styles.css">
   <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M7 30 32 7l25 23v24a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4Z%27 fill=%27%23f2682b%27/%3E%3Cpath d=%27M21 37q11 11 22 0%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%274.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
@@ -30,7 +35,8 @@
     <nav class="nav" id="nav"></nav>
   </header>
   <main id="app" tabindex="-1"></main>
-  <footer class="foot">Michu · prototype · listing data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</footer>
+  <footer class="foot"><nav class="footlinks"><a href="#/help">Help</a> · <a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a> · <a href="#/host">List your property</a></nav>Michu · listing data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</footer>
   <script src="/app.js"></script>
+  <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
 </body>
 </html>
