@@ -12,11 +12,11 @@ Michu means "comfortable". It is a place-to-stay finder (hotels, apartments, gue
 ## Decisions
 
 - Category: Booking.com is blue and yellow, Airbnb is coral-pink. Michu avoids both.
-- Deep green (#0f4d3f) for the logo and wordmark: calm, safe, rest, and a nod to Ethiopia. It is not used by the big booking brands.
-- Real orange (#ff7a00) only for the search button, the host call-to-action and the logo roof. It is warm, friendly and unmissable.
+- Deep teal (#0f766e) for buttons, numbers and banners: calm, trustworthy, restful. It is the dominant colour, so the site feels safe, which matters while many listings have no photo or price. It also follows the user's liking for the teal and yellow concept.
+- Warm orange (#f2682b) only in the logo. Bright orange on large areas and buttons felt wrong in review, so it now appears once, as the small accent that makes the brand feel friendly.
 - White page so hotel photos carry the colour.
-- Contrast (WCAG): dark text on the orange button 6.7:1, green wordmark on white 9.8:1, orange-red text on white 5.2:1. All pass 4.5:1.
-- Logo: a roof over the letter "m" made of two arches (doorways). It reads as "home" at once, shows the name, and works as a small app icon.
+- Contrast (WCAG): white on teal 5.5:1, wordmark on white 12.1:1. Both pass 4.5:1.
+- Logo: a smiling house. The house says "place to stay", the smile says "comfortable" (the meaning of michu). One solid shape stays clear as a tiny phone icon.
 
 ## Still to check
 

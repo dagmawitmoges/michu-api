@@ -33,7 +33,7 @@ const { api, esc, birr, stars, run } = Michu;
 
 // Real photo when there is one, otherwise a drawn placeholder in the Michu teal, yellow and cream family.
 const THEME_PLACEHOLDERS = {
-  stay: [['#dcebe4', '#0f4d3f'], ['#e6f1ec', '#2f7d68'], ['#fde8cc', '#ff7a00'], ['#d9e8e1', '#1d6b57'], ['#f3ead9', '#0f4d3f']],
+  stay: [['#d7ece8', '#0f766e'], ['#e8f4f1', '#2c8f85'], ['#fde3d3', '#f2682b'], ['#cfe6e1', '#0b5b54'], ['#f5ece0', '#0f766e']],
   coffee: [['#f3d9b1', '#c2410c'], ['#fde8c8', '#a3480f'], ['#efd9c3', '#7c2d12'], ['#f7e3c5', '#e8912d'], ['#ead7c2', '#8a5a3c']],
   orange: [['#ffe6d0', '#ff7a00'], ['#fff1c9', '#e8a200'], ['#ffe0cc', '#d95300'], ['#fff3dd', '#f28c28'], ['#fde8d8', '#b84a00']],
   teal: [['#d6efee', '#07918f'], ['#fff1cf', '#d98e00'], ['#dff3ef', '#05706e'], ['#ffeccc', '#067a78'], ['#e3f1f5', '#0b6f87']],
