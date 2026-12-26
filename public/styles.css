@@ -37,7 +37,17 @@ h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.4px; }
 h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .sub { color: var(--muted); margin: 0 0 18px; }
 
-.hero { padding: 30px 0 6px; }
+.hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 40px 44px; margin: 4px 0 10px; border-radius: 22px; background: linear-gradient(120deg, var(--cream) 0%, #fff 90%); border: 1px solid var(--line); }
+.hero h1 { font-size: 36px; line-height: 1.12; letter-spacing: -.8px; margin: 0 0 10px; }
+.hero .sub { font-size: 17px; margin: 0 0 18px; max-width: 520px; }
+.hero-text { position: relative; z-index: 1; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+.hero-chips a { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+.hero-chips a:hover { border-color: var(--accent); color: var(--warm-text); }
+.hero-points { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 600; color: var(--teal-dark); }
+.hero-points li::before { content: "✓ "; color: var(--warm-text); }
+.hero-art { flex: 0 0 auto; width: 380px; max-width: 42%; height: auto; align-self: flex-end; margin: -40px -44px -40px 0; }
+@media (max-width: 760px) { .hero { padding: 26px 20px; } .hero h1 { font-size: 27px; } .hero-art { display: none; } }
 .dest { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; }
 .dest a { text-decoration: none; padding: 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
 .dest a:hover { border-color: var(--accent); }

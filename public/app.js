@@ -136,8 +136,11 @@ const cardHtml = Michu.cardHtml;
 async function renderHome() {
   document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
   const { cities, stats, withPhotos } = await api('/api/home');
-  app.innerHTML = `<div class="hero"><h1>Find a place to stay in Ethiopia</h1>
-      <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p></div>
+  const art = `<svg class="hero-art" viewBox="0 0 420 220" aria-hidden="true"><circle cx="330" cy="52" r="26" style="fill:var(--pop)" opacity=".9"/><path d="M0 170C70 120 130 130 200 150S340 120 420 150V220H0Z" style="fill:var(--accent)" opacity=".18"/><path d="M0 195C80 160 150 175 230 185S350 165 420 180V220H0Z" style="fill:var(--accent)" opacity=".32"/><g style="fill:var(--teal-dark)"><path d="M70 190v-34l24-20 24 20v34Z"/><path d="M150 196v-26l18-15 18 15v26Z" opacity=".8"/><path d="M262 192v-40l28-23 28 23v40Z"/></g><g fill="#fff"><rect x="86" y="166" width="16" height="24" rx="8"/><rect x="161" y="176" width="14" height="20" rx="7"/><rect x="282" y="168" width="16" height="24" rx="8"/></g></svg>`;
+  app.innerHTML = `<div class="hero"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
+      <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
+      <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}<a href="#/s?where=Lalibela">Lalibela</a></div>
+      <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Free for hosts to list</li></ul></div>${art}</div>
     <h2>Popular destinations</h2>
     <div class="dest">${cities.map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}"><strong>${esc(c.city)}</strong><small>${c.am ? esc(c.am) + ' · ' : ''}${c.count} stays</small></a>`).join('')}</div>
     <div class="home">
