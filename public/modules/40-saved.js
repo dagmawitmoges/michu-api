@@ -2,7 +2,7 @@
 (() => {
   const { api, app } = Michu;
   const KEY = 'michu.saved';
-  const saved = () => new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  const saved = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); } };
   const store = (set) => localStorage.setItem(KEY, JSON.stringify([...set]));
   const count = () => saved().size;
   const navCount = () => { const el = document.getElementById('savedCount'); if (el) el.textContent = count() ? ` (${count()})` : ''; };

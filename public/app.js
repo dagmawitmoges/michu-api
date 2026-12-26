@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || meta.content;
   const foot = document.querySelector('footer.foot');
-  if (foot) foot.insertAdjacentHTML('beforeend', ' · Colours: ' + Object.keys(THEME_PLACEHOLDERS).map((k) => k === THEME ? `<b>${k}</b>` : `<a href="?theme=${k}">${k}</a>`).join(' · '));
+  if (foot && new URLSearchParams(location.search).has('themes')) foot.insertAdjacentHTML('beforeend', ' · Colours: ' + Object.keys(THEME_PLACEHOLDERS).map((k) => k === THEME ? `<b>${k}</b>` : `<a href="?theme=${k}">${k}</a>`).join(' · '));
 });
 function placeholder(l, variant) {
   const seed = [...l.id].reduce((a, c) => a + c.charCodeAt(0), 0) + variant * 7;
@@ -114,6 +114,7 @@ form.elements.where.addEventListener('input', async (e) => {
   const list = await api('/api/suggest?q=' + encodeURIComponent(e.target.value));
   document.getElementById('suggest').innerHTML = list.map((s) => `<option value="${esc(s.label)}">${esc(s.hint)}</option>`).join('');
 });
+form.elements.in.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 form.elements.in.addEventListener('change', () => {
   const i = form.elements.in.value, o = form.elements.out;
   o.min = i; if (o.value && o.value <= i) o.value = '';
@@ -250,7 +251,7 @@ async function renderRoom(id, q) {
   app.innerHTML = `<article class="room" data-id="${l.id}">
     <h1>${esc(l.title)}</h1>
     <p class="sub">${l.nameAm ? `<span class="am">${esc(l.nameAm)}</span> · ` : ''}${esc(l.type)} · ${esc(l.area)}, ${esc(l.city)}, Ethiopia ${l.stars ? ' · ' + stars(l.stars) : ''}</p>
-    <div class="gallery n${Math.max(1, Math.min(5, l.photos.length))}">${(l.photos.length ? l.photos.slice(0, 5) : [null]).map((_, v) => `<div>${photo(l, v)}</div>`).join('')}</div>
+    <div class="gallery n${Math.max(1, Math.min(5, l.photos.length))}${l.photos.length ? '' : ' none'}">${(l.photos.length ? l.photos.slice(0, 5) : [null]).map((_, v) => `<div>${photo(l, v)}</div>`).join('')}</div>
     ${l.photos.length ? `<p class="sub small">Photos: ${l.photos.map(credit).join(' · ')}.</p>` : '<p class="sub small">No photos yet. The picture above is a placeholder.</p>'}
     <div class="room-body">
       <div>
@@ -285,7 +286,8 @@ async function route() {
   const room = r.match(/^\/rooms\/([nwrh][0-9a-z]+)$/);
   if (room) await renderRoom(room[1], q);
   else if (r === '/s') await renderSearch(q);
-  else await renderHome();
+  else if (r === '/' || r === '') await renderHome();
+  else { document.title = 'Page not found · Michu'; app.innerHTML = '<p class="empty">Page not found. <a href="#/">Go to the home page</a> or <a href="#/s">browse all stays</a>.</p>'; }
   done(r);
 }
 function done(r) {

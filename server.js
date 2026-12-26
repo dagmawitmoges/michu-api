@@ -3,6 +3,7 @@
 // lib/features/NN-name.js (server) and public/modules/NN-name.js (browser), loaded in name order.
 // Listing data © OpenStreetMap contributors (ODbL 1.0).
 const http = require('http');
+const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 const { createContext } = require('./lib/context');
@@ -51,7 +52,14 @@ http.createServer(async (req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     const type = TYPES[path.extname(file)] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': type.startsWith('text') ? type + '; charset=utf-8' : type, 'X-Content-Type-Options': 'nosniff' });
+    const headers = { 'Content-Type': type.startsWith('text') ? type + '; charset=utf-8' : type, 'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Cache-Control': /\.(jpg|png|webp)$/.test(file) ? 'public, max-age=86400' : 'no-cache' };
+    if (/text|svg/.test(type) && buf.length > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      headers['Content-Encoding'] = 'gzip'; headers.Vary = 'Accept-Encoding';
+      res.writeHead(200, headers); return res.end(zlib.gzipSync(buf));
+    }
+    res.writeHead(200, headers);
     res.end(buf);
   });
 }).listen(PORT, () => console.log(`Michu running on http://localhost:${PORT} · ${ctx.places.length} places · features: ${loaded.join(', ') || 'none'}`));

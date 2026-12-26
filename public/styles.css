@@ -195,3 +195,8 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
   .hero[data-v="full"]::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8,48,43,.82) 0%, rgba(8,48,43,.58) 38%, rgba(8,48,43,.08) 72%, rgba(8,48,43,0) 100%); }
   .hero[data-v="full"] .hero-photo figcaption { z-index: 3; }
 }
+
+/* Room page without photos: show the drawn placeholder at its natural shape, not stretched across the page. */
+.gallery.none { display: block; height: auto; max-width: 520px; }
+.gallery.none > div { aspect-ratio: 400 / 300; }
+.gallery.none svg { height: 100%; }

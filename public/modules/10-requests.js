@@ -2,7 +2,7 @@
 (() => {
   const { esc, api, send, fmtDate, app } = Michu;
   const KEY = 'michu.trips';
-  const trips = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+  const trips = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   const remember = (t) => localStorage.setItem(KEY, JSON.stringify([t, ...trips().filter((x) => x.id !== t.id)].slice(0, 50)));
   const today = () => new Date().toISOString().slice(0, 10);
   Michu.hooks.requestPage = Michu.hooks.requestPage || []; // (request, code) => html, for later modules
