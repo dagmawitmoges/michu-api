@@ -138,17 +138,31 @@ const HERO = 'full';
 
 async function renderHome() {
   document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
-  const { cities, stats, withPhotos } = await api('/api/home');
+  const home = await api('/api/home');
+  const { stats, withPhotos } = home;
+  const ORDER = ['Hawassa', 'Adama', 'Addis Ababa', 'Bahir Dar', 'Gondar', 'Lalibela', 'Dire Dawa', 'Mekelle'];
+  const cities = ORDER.map((n) => home.cities.find((c) => c.city === n)).filter(Boolean);
   const art = `<figure class="hero-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager" onerror="this.parentNode.remove()"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure>`;
   app.innerHTML = `<div class="hero" data-v="${HERO}"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
       <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
-      <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}<a href="#/s?where=Lalibela">Lalibela</a></div>
+      <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}</div>
       <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Free for hosts to list</li></ul></div>${art}</div>
+    <div id="nearHome"><h2>Stays near you</h2><p><button class="btn ghost" id="nearHomeBtn" type="button">📍 Show stays near me</button> <span class="sub small">Your position stays in your browser; Michu does not store it.</span></p></div>
     ${withPhotos.length > 4 ? `<h2><a href="#/s?photos=1" class="more">Featured stays ›</a></h2><div class="grid four">${withPhotos.slice(0, 8).map((l) => cardHtml(l, new URLSearchParams())).join('')}</div>` : ''}
-    <h2>Popular destinations</h2>
-    <div class="dest">${cities.map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}"><strong>${esc(c.city)}</strong><small>${c.am ? esc(c.am) + ' · ' : ''}${c.count} stays</small></a>`).join('')}</div>
-    ${cities.slice(0, 5).map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid four">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}`;
+    ${cities.map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid four">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}`;
 
+  const showNear = () => {
+    const box = document.getElementById('nearHome');
+    box.innerHTML = '<h2>Stays near you</h2><p class="sub">Finding your position…</p>';
+    navigator.geolocation.getCurrentPosition(async (p) => {
+      const q = new URLSearchParams({ sort: 'near', lat: p.coords.latitude.toFixed(4), lng: p.coords.longitude.toFixed(4) });
+      const r = await api('/api/search?' + q);
+      if (!document.getElementById('nearHome')) return;
+      box.innerHTML = `<h2><a href="#/s?${q}" class="more">Stays near you ›</a></h2><div class="grid four">${r.results.slice(0, 4).map((l) => cardHtml(l)).join('')}</div>`;
+    }, () => { box.innerHTML = '<h2>Stays near you</h2><p class="sub">We could not get your position. Allow location in your browser, or pick a town below.</p>'; }, { timeout: 10000 });
+  };
+  document.getElementById('nearHomeBtn')?.addEventListener('click', showNear);
+  navigator.permissions?.query({ name: 'geolocation' }).then((st) => { if (st.state === 'granted') showNear(); }).catch(() => {});
 }
 
 function mapHtml(results) {
