@@ -144,6 +144,7 @@ async function renderHome() {
       <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
       <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}<a href="#/s?where=Lalibela">Lalibela</a></div>
       <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Free for hosts to list</li></ul></div>${art}</div>
+    ${withPhotos.length > 4 ? `<h2><a href="#/s?photos=1" class="more">Featured stays ›</a></h2><div class="grid four">${withPhotos.slice(0, 8).map((l) => cardHtml(l, new URLSearchParams())).join('')}</div>` : ''}
     <h2>Popular destinations</h2>
     <div class="dest">${cities.map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}"><strong>${esc(c.city)}</strong><small>${c.am ? esc(c.am) + ' · ' : ''}${c.count} stays</small></a>`).join('')}</div>
     <div class="home">
@@ -165,7 +166,7 @@ async function renderHome() {
         </div>
         ${withPhotos.length ? `<div class="panel">
           <h3>With photos</h3>
-          <ul class="mini">${withPhotos.map((l) => `<li><a href="#/rooms/${l.id}"><span class="thumb">${photo(l)}</span><span><b>${esc(l.title)}</b><small>${esc(l.type)} · ${esc(l.city)}</small></span></a></li>`).join('')}</ul>
+          <ul class="mini">${withPhotos.slice(0, 4).map((l) => `<li><a href="#/rooms/${l.id}"><span class="thumb">${photo(l)}</span><span><b>${esc(l.title)}</b><small>${esc(l.type)} · ${esc(l.city)}</small></span></a></li>`).join('')}</ul>
           <a class="link" href="#/s?photos=1">See all with photos ›</a>
         </div>` : ''}
       </aside>
