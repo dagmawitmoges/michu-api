@@ -107,7 +107,7 @@ form.addEventListener('submit', (e) => {
   const p = new URLSearchParams();
   for (const k of ['where', 'in', 'out', 'guests']) p.set(k, f.get(k));
   if (p.get('guests') === '1') p.delete('guests');
-  for (const k of ['types', 'amenities', 'sort', 'contact', 'photos', 'priced']) if (cur.get(k)) p.set(k, cur.get(k));
+  for (const k of ['types', 'amenities', 'sort', 'contact', 'photos', 'priced', 'minPrice', 'maxPrice', 'lat', 'lng']) if (cur.get(k)) p.set(k, cur.get(k));
   Michu.go('/s', p);
 });
 form.elements.where.addEventListener('input', async (e) => {
@@ -129,7 +129,7 @@ Michu.cardHtml = function cardHtml(l, q = new URLSearchParams()) {
     <div class="meta">${esc(l.title)}</div>
     ${l.nameAm ? `<div class="meta am">${esc(l.nameAm)}</div>` : ''}
     ${run('cardBody', l)}
-    ${l.priceEtb ? `<div class="price"><b>${birr(l.priceEtb)}</b> night</div>` : `<div class="meta">${l.hasContact ? (l.phone ? '☎ Phone listed' : l.website ? '🌐 Website listed' : '✉ Email listed') : 'No contact details yet'}</div>`}
+    ${l.priceEtb ? `<div class="price"><b>${birr(l.priceEtb)}</b> night</div>` : `${l.estPriceEtb ? `<div class="price est">~${birr(l.estPriceEtb)} <small>night, estimate</small></div>` : ''}<div class="meta">${l.hasContact ? (l.phone ? '☎ Phone listed' : l.website ? '🌐 Website listed' : '✉ Email listed') : 'No contact details yet'}</div>`}
   </a>`;
 };
 const cardHtml = Michu.cardHtml;
@@ -165,6 +165,7 @@ function mapHtml(results) {
 
 // A grid of results with paging and a pin map. Also used by modules (e.g. saved stays).
 Michu.resultsHtml = function resultsHtml(data, q, base = '#/s') {
+  Michu.lastResults = data.results;
   const pageLink = (n) => { const p = new URLSearchParams(q); p.set('page', n); return `${base}?${p}`; };
   return `<div class="layout"><div>
       <div class="grid">${data.results.map((l) => cardHtml(l, q)).join('')}</div>
@@ -193,17 +194,27 @@ async function renderSearch(q) {
       <span class="sep"></span>
       ${Michu.meta.amenities.map((a) => `<button class="chip" data-amen="${esc(a)}" aria-pressed="${amen.includes(a)}">${esc(a)}</button>`).join('')}
       ${flag('contact', 'Has contact details')}${flag('photos', 'Has photos')}${flag('priced', 'Has price')}
-      <select id="sort" aria-label="Sort"><option value="">Most complete info</option><option value="rating">Guest rating</option><option value="stars">Star rating</option><option value="price">Lowest price</option><option value="name">Name A–Z</option></select>
+      <select id="price" aria-label="Price per night"><option value="">Any price</option><option value="0-1000">Under ETB 1,000</option><option value="1000-2000">ETB 1,000 – 2,000</option><option value="2000-4000">ETB 2,000 – 4,000</option><option value="4000-0">ETB 4,000+</option></select>
+      <button class="chip" id="nearMe" aria-pressed="${q.get('sort') === 'near'}">📍 Near me</button>
+      <select id="sort" aria-label="Sort"><option value="">Most complete info</option><option value="near">Nearest</option><option value="rating">Guest rating</option><option value="stars">Star rating</option><option value="price">Lowest price</option><option value="name">Name A–Z</option></select>
     </div>
     <h1>${data.count.toLocaleString()} stay${data.count === 1 ? '' : 's'}${where ? ' matching “' + esc(where) + '”' : ' in Ethiopia'}</h1>
     <p class="sub">${q.get('in') ? `For ${Michu.fmtDate(q.get('in'))} – ${Michu.fmtDate(q.get('out'))}. ` : ''}Prices come from owners who manage their listing; for others, send a request or contact them directly.</p>
     ${data.count ? Michu.resultsHtml(data, q) : '<p class="empty">No stays match. Try another town or remove a filter.</p>'}`;
   app.querySelector('#sort').value = q.get('sort') || '';
+  app.querySelector('#price').value = q.get('minPrice') || q.get('maxPrice') ? `${q.get('minPrice') || 0}-${q.get('maxPrice') || 0}` : '';
+  app.querySelector('#price').addEventListener('change', (e) => { const [lo, hi] = e.target.value.split('-'); const p = new URLSearchParams(q); p.delete('page'); lo && lo !== '0' ? p.set('minPrice', lo) : p.delete('minPrice'); hi && hi !== '0' ? p.set('maxPrice', hi) : p.delete('maxPrice'); Michu.go('/s', p); });
+  const nearGo = () => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000 }) : rej(new Error('no geolocation')));
+  app.querySelector('#nearMe').addEventListener('click', async (e) => {
+    e.target.textContent = 'Finding you…';
+    try { const pos = await nearGo(); const p = new URLSearchParams(q); p.delete('page'); p.set('sort', 'near'); p.set('lat', pos.coords.latitude.toFixed(4)); p.set('lng', pos.coords.longitude.toFixed(4)); Michu.go('/s', p); }
+    catch { e.target.textContent = '📍 Near me'; alert('Could not get your location. Allow location access in the browser and try again.'); }
+  });
   const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]).join(',');
   app.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => update('types', toggle(types, b.dataset.type))));
   app.querySelectorAll('[data-amen]').forEach((b) => b.addEventListener('click', () => update('amenities', toggle(amen, b.dataset.amen))));
   app.querySelectorAll('[data-flag]').forEach((b) => b.addEventListener('click', () => update(b.dataset.flag, q.get(b.dataset.flag) === '1' ? '' : '1')));
-  app.querySelector('#sort').addEventListener('change', (e) => update('sort', e.target.value));
+  app.querySelector('#sort').addEventListener('change', (e) => { if (e.target.value === 'near' && !q.get('lat')) app.querySelector('#nearMe').click(); else update('sort', e.target.value); });
 }
 
 // Hover link between cards and map pins, on any page that has both.
@@ -223,7 +234,12 @@ async function renderRoom(id, q) {
   catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   document.title = `${l.title} · Michu`;
   const contact = [
-    l.phone && `<a href="tel:${esc(l.phone.split(/[;,/]/)[0].trim())}">☎ ${esc(l.phone)}</a>`,
+    ...(l.phone ? (() => {
+      const first = l.phone.split(/[;,/]/)[0].replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
+      const intl = first.startsWith('+') ? first.slice(1) : first.startsWith('251') ? first : first.replace(/^0/, '251');
+      const wa = /^251[79]\d{8}$/.test(intl);
+      return [`<a class="callbtn" href="tel:+${esc(intl)}">📞 Call ${esc(l.phone.split(/[;,]/)[0].trim())}</a>`, wa && `<a class="wabtn" href="https://wa.me/${intl}" target="_blank" rel="noopener">💬 WhatsApp</a>`];
+    })() : []),
     l.website && `<a href="${esc(l.website)}" target="_blank" rel="noopener nofollow">🌐 Website</a>`,
     l.email && `<a href="mailto:${esc(l.email)}">✉ ${esc(l.email)}</a>`,
   ].filter(Boolean);
@@ -232,7 +248,7 @@ async function renderRoom(id, q) {
   const dirUrl = `https://www.openstreetmap.org/directions?to=${l.lat}%2C${l.lng}`;
   const area = !l.photos.length ? await api('/api/town?name=' + encodeURIComponent(l.city)).then((t) => t.photo).catch(() => null) : null;
   app.innerHTML = `<article class="room" data-id="${l.id}">
-    <h1>${esc(l.title)}</h1>
+    <h1>${esc(l.title)}${l.verified ? ' <span class="vbadge inline">✔ Verified</span>' : ''}</h1>
     <p class="sub">${l.nameAm ? `<span class="am">${esc(l.nameAm)}</span> · ` : ''}${esc(l.type)} · ${esc(l.area)}, ${esc(l.city)}, Ethiopia ${l.stars ? ' · ' + stars(l.stars) : ''}</p>
     ${area ? `<figure class="areaphoto" style="background-image:url('${esc(area.src)}')"><figcaption>Area photo of ${esc(l.city)}, not this property</figcaption></figure>` : `<div class="gallery n${Math.max(1, Math.min(5, l.photos.length))}${l.photos.length ? '' : ' none'}">${(l.photos.length ? l.photos.slice(0, 5) : [null]).map((_, v) => `<div>${photo(l, v)}</div>`).join('')}</div>`}
     ${l.photos.length ? `<p class="sub small">Photos: ${l.photos.map(credit).join(' · ')}.</p>` : area ? `<p class="sub small">This property has no photos yet. Area photo: <a href="${esc(area.page)}" target="_blank" rel="noopener">${esc(area.author)}</a>, ${esc(area.license)}, via Wikimedia Commons. Are you the owner? <a href="#/host">Add your photos</a>.</p>` : '<p class="sub small">No photos yet. The picture above is a placeholder.</p>'}
@@ -250,7 +266,7 @@ async function renderRoom(id, q) {
       </div>
       <aside class="aside">
         <div class="book">
-          ${l.priceEtb ? `<div style="margin-bottom:10px"><b style="font-size:22px">${birr(l.priceEtb)}</b> night</div>` : ''}
+          ${l.priceEtb ? `<div style="margin-bottom:10px"><b style="font-size:22px">${birr(l.priceEtb)}</b> night</div>` : l.estPriceEtb ? `<div style="margin-bottom:10px"><b style="font-size:22px">~${birr(l.estPriceEtb)}</b> night<br><small class="sub">An estimate from the type and area. The property has not confirmed a price.</small></div>` : ''}
           <h2 style="margin:0 0 10px;font-size:19px">Contact the property</h2>
           ${contact.length ? `<div class="contact">${contact.join('')}</div>` : '<p class="sub">No phone, website or email is listed yet.</p>'}
         </div>

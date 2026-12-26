@@ -36,10 +36,26 @@
           ${r.status !== 'rejected' ? `<button class="btn ghost" data-s="rejected" data-id="${esc(r.id)}" data-c="${esc(r.createdAt)}">Reject</button>` : ''}
         </div></article>`;
     };
+    const [reports, vids] = await Promise.all([api('/api/admin/reports?key=' + encodeURIComponent(key)).catch(() => []), api('/api/admin/verified?key=' + encodeURIComponent(key)).catch(() => [])]);
+    const openReports = reports.filter((x) => x.status === 'open');
+    const reportsHtml = `<h2>Problem reports ${openReports.length ? `<span class="status pending">${openReports.length} open</span>` : ''}</h2>${reports.length ? reports.map((x) => `<article class="panel review"><div class="review-head"><span class="status ${x.status === 'open' ? 'pending' : 'live'}">${x.status === 'open' ? 'Open' : 'Done'}</span> <b>${esc(x.kind)}</b> · ${new Date(x.at).toLocaleString()}</div>
+        <p><a href="#/rooms/${esc(x.listingId)}">${esc(x.title)}</a> <small class="sub">${esc(x.city)}</small></p>${x.message ? `<p class="sub">${esc(x.message)}</p>` : ''}${x.contact ? `<p class="sub small">Reporter: ${esc(x.contact)}</p>` : ''}
+        <div class="actions"><button class="btn ghost" data-rp="${esc(x.id)}" data-st="${x.status === 'open' ? 'done' : 'open'}">${x.status === 'open' ? 'Mark done' : 'Reopen'}</button></div></article>`).join('') : '<p class="empty">No reports.</p>'}`;
+    const verifyHtml = `<h2>Verify a listing</h2><div class="panel"><p class="sub small">After you call the number on file and confirm it belongs to the owner, mark it verified. It then shows a badge to guests.</p>
+      <form id="vf"><label>Find a listing<input name="q" placeholder="Name of the hotel"></label><button class="btn ghost">Search</button></form><div id="vres"></div><p class="sub small">${vids.length} verified so far.</p></div>`;
     const pending = list.filter((r) => r.status === 'pending' || r.hasEdit);
     app.innerHTML = `<div class="host wide"><h1>Review listings</h1>
       <p class="sub">${pending.length} waiting · ${list.length} in total</p>
-      ${list.length ? list.map(row).join('') : '<p class="empty">Nothing submitted yet.</p>'}</div>`;
+      ${list.length ? list.map(row).join('') : '<p class="empty">Nothing submitted yet.</p>'}${reportsHtml}${verifyHtml}</div>`;
+    app.querySelectorAll('[data-rp]').forEach((b) => b.addEventListener('click', async () => { try { await send('POST', '/api/admin/reports?key=' + encodeURIComponent(key), { id: b.dataset.rp, status: b.dataset.st }); renderAdmin(); } catch (e) { alert(e.message); } }));
+    app.querySelector('#vf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const term = new FormData(e.target).get('q');
+      const r = await api('/api/search?where=' + encodeURIComponent(term));
+      const vset = new Set(vids);
+      app.querySelector('#vres').innerHTML = r.results.slice(0, 12).map((l) => `<div class="actions" style="margin:8px 0"><span><b>${esc(l.title)}</b> <small class="sub">${esc(l.city)} · ${esc(l.phone || 'no phone')}</small></span> <button class="btn${vset.has(l.id) ? '' : ' ghost'}" data-v="${esc(l.id)}" data-on="${vset.has(l.id) ? 0 : 1}">${vset.has(l.id) ? '✔ Verified (remove)' : 'Mark verified'}</button></div>`).join('') || '<p class="sub">No match.</p>';
+      app.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', async () => { try { await send('POST', '/api/admin/verify?key=' + encodeURIComponent(key), { id: b.dataset.v, verified: b.dataset.on === '1' }); renderAdmin(); } catch (er) { alert(er.message); } }));
+    });
     app.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => {
       b.disabled = true;
       try { await send('POST', '/api/admin/review?key=' + encodeURIComponent(key), { id: b.dataset.id, createdAt: b.dataset.c, action: b.dataset.a }); renderAdmin(); }

@@ -208,10 +208,17 @@
     const [label, cls] = STATUS[r.status];
     const f = { ...r.fields, city: r.fields.city || r.base?.city };
     const waiting = inbox.filter((x) => x.status === 'pending').length;
+    const st = r.status === 'approved' ? await api('/api/host/stats?key=' + encodeURIComponent(key)).catch(() => null) : null;
+    const statsHtml = st ? `<h2>This month</h2><div class="panel"><dl class="nums"><div><dt>${st.views30}</dt><dd>page views</dd></div><div><dt>${st.requests}</dt><dd>requests</dd></div><div><dt>${st.accepted}</dt><dd>accepted</dd></div><div><dt>${st.pending}</dt><dd>waiting</dd></div></dl>
+      ${st.verified ? '<p><span class="vbadge inline">✔ Verified by Michu</span></p>' : '<p class="sub small">Not verified yet. Michu may call your listed phone number to confirm it is yours.</p>'}</div>
+      <h2>Dates you are not available</h2><div class="panel" id="blockBox"><p class="sub small">Guests cannot request these dates, and your listing is hidden from searches for them.</p>
+        <ul id="blockList" class="trips">${st.blocked.map((b, i) => `<li><span>${Michu.fmtDate(b.from)} – ${Michu.fmtDate(b.to)}</span> <button class="linkbtn" data-rm="${i}">Remove</button></li>`).join('') || '<li class="sub">None</li>'}</ul>
+        <form id="blockForm" class="fields"><label>From<input type="date" name="from" required></label><label>Until (check-out day)<input type="date" name="to" required></label><button class="btn ghost">Block these dates</button></form></div>` : '';
     app.innerHTML = `<div class="host">
       <h1>${esc(r.fields.title || r.base?.title)}</h1>
       <p><span class="status ${cls}">${label}</span> ${r.status === 'approved' ? `<a href="#/rooms/${r.id}">View the public page ›</a>` : ''}</p>
       ${r.hasEdit ? '<div class="panel done"><b>Your changes are waiting for review.</b> Price, phone and facilities are already live. Name, town and photo changes go live once Michu approves them.</div>' : ''}
+      ${statsHtml}
       ${r.status === 'approved' ? `<h2>Booking requests ${waiting ? `<span class="status pending">${waiting} new</span>` : ''}</h2><div id="inbox">${inboxHtml(inbox)}</div>` : ''}
       <h2>Listing details</h2>
       <form id="hostForm" class="hostform" novalidate>
@@ -234,6 +241,9 @@
       } catch (err) { alert(err.message); b.disabled = false; }
     });
 
+    const saveBlocks = async (ranges) => { try { await send('PUT', '/api/host/blocked?key=' + encodeURIComponent(key), { ranges }); renderManage(m, q); } catch (e) { alert(e.message); } };
+    app.querySelector('#blockForm')?.addEventListener('submit', (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); if (v.to <= v.from) { alert('Check-out must be after the first date.'); return; } saveBlocks([...st.blocked, { from: v.from, to: v.to }]); });
+    app.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => saveBlocks(st.blocked.filter((_, i) => i !== Number(b.dataset.rm)))));
     const formEl = app.querySelector('#hostForm');
     const getPhotos = photoPicker(formEl, o.maxPhotos, r.uploads.length);
     formEl.addEventListener('submit', async (e) => {

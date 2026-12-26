@@ -232,3 +232,13 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .typechips a:hover{border-color:var(--accent)}
 .cta{margin:34px 0 10px}.cta .panel,.cta>*{max-width:none}
 @media (max-width:900px){.towns{grid-template-columns:repeat(2,1fr)}.town{min-height:120px}}
+
+/* trust, contact, estimate */
+.vbadge{background:#0f766e;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;position:absolute;left:10px;bottom:10px}
+.vbadge.inline{position:static;vertical-align:middle;margin-left:6px;display:inline-block}
+.price.est{color:var(--muted)}.price.est b,.price.est{font-weight:600}.price.est small{font-weight:400}
+.contact .callbtn,.contact .wabtn,.wabtn{display:inline-flex;align-items:center;gap:6px;padding:12px 16px;border-radius:12px;font-weight:700;text-decoration:none;min-height:44px}
+.contact .callbtn{background:#0f766e;color:#fff}.contact .wabtn,.wabtn{background:#25d366;color:#073b1a}
+.mini-actions .report{margin-top:12px}.mini-actions summary{cursor:pointer;color:var(--muted);font-size:14px}
+.cmpwrap{overflow-x:auto}.cmp{border-collapse:collapse;width:100%}.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.cmp thead th{background:#f6f6f4}
+.chips select{min-height:44px}
