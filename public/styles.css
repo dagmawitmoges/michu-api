@@ -40,7 +40,7 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .hero { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 340px; padding: 48px 56px; margin: 4px 0 10px; border-radius: 22px; color: #fff; background: linear-gradient(100deg, #0a3b36 0%, #0d4d46 45%, #0f5f57 100%); }
 .hero-text { position: relative; z-index: 2; width: 46%; min-width: 300px; }
 .hero h1 { font-size: 38px; line-height: 1.1; letter-spacing: -.9px; margin: 0 0 12px; color: #fff; }
-.hero .sub { font-size: 17px; margin: 0 0 20px; color: rgba(255,255,255,.88); }
+.hero .sub { font-size: 17px; max-width: 520px; margin: 0 0 20px; color: rgba(255,255,255,.88); }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 20px; font-size: 14px; color: rgba(255,255,255,.8); }
 .hero-chips > span { flex: 0 0 100%; }
 .hero-chips a { padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); color: #fff; text-decoration: none; font-weight: 600; }
@@ -186,22 +186,10 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .nav { display: flex; align-items: center; gap: 6px; flex: none; }
 .panel.done { margin-bottom: 20px; }
 
-/* Home hero variants: ?hero=light (default), ?hero=full, ?hero=split. Phones keep the stacked layout. */
+/* Home hero: the photo fills the card on screens wider than a phone. Phones keep the stacked layout. */
 @media (min-width: 761px) {
-  .hero[data-v="light"] { background: linear-gradient(120deg, #f3f9f7 0%, #e3f1ed 100%); color: var(--ink); border: 1px solid #d5e7e2; padding: 26px 26px 26px 56px; }
-  .hero[data-v="light"] .hero-text { width: 48%; }
-  .hero[data-v="light"] h1 { color: var(--teal-dark); }
-  .hero[data-v="light"] .sub { color: #3f5550; }
-  .hero[data-v="light"] .hero-chips { color: #3f5550; }
-  .hero[data-v="light"] .hero-chips a { background: #fff; border: 1px solid #cfe3de; color: var(--ink); }
-  .hero[data-v="light"] .hero-chips a:hover { border-color: var(--accent); color: var(--warm-text); background: #fff; }
-  .hero[data-v="light"] .hero-points { color: var(--teal-dark); }
-  .hero[data-v="light"] .hero-points li::before { color: #e85d1f; }
-  .hero[data-v="light"] .hero-photo { position: relative; flex: 1 1 auto; width: auto; align-self: stretch; min-height: 290px; margin: 0 0 0 28px; border-radius: 16px; overflow: hidden; -webkit-mask-image: none; mask-image: none; box-shadow: 0 8px 24px rgba(11,61,56,.18); }
-  .hero[data-v="light"] .hero-photo img { object-position: 30% 55%; }
-  .hero[data-v="light"] .hero-photo figcaption { left: 0; right: 0; bottom: 0; padding: 22px 14px 9px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
-
   .hero[data-v="full"] { background: #0d4d46; }
+  .hero[data-v="full"] .hero-text { width: 54%; }
   .hero[data-v="full"] .hero-photo { inset: 0; width: 100%; -webkit-mask-image: none; mask-image: none; }
   .hero[data-v="full"] .hero-photo img { transform: scaleX(-1); object-position: 50% 58%; }
   .hero[data-v="full"]::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8,48,43,.82) 0%, rgba(8,48,43,.58) 38%, rgba(8,48,43,.08) 72%, rgba(8,48,43,0) 100%); }

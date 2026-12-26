@@ -133,15 +133,7 @@ Michu.cardHtml = function cardHtml(l, q = new URLSearchParams()) {
 };
 const cardHtml = Michu.cardHtml;
 
-const HERO = (() => {
-  let v = 'light';
-  try {
-    const q = new URLSearchParams(location.search).get('hero') || new URLSearchParams((location.hash.split('?')[1]) || '').get('hero');
-    if (q) localStorage.setItem('michu.hero', q);
-    v = localStorage.getItem('michu.hero') || v;
-  } catch (e) {}
-  return ['light', 'full', 'split'].includes(v) ? v : 'light';
-})();
+const HERO = 'full';
 
 async function renderHome() {
   document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
