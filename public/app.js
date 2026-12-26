@@ -145,32 +145,13 @@ async function renderHome() {
       <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}<a href="#/s?where=Lalibela">Lalibela</a></div>
       <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Free for hosts to list</li></ul></div>${art}</div>
     ${withPhotos.length > 4 ? `<h2><a href="#/s?photos=1" class="more">Featured stays ›</a></h2><div class="grid four">${withPhotos.slice(0, 8).map((l) => cardHtml(l, new URLSearchParams())).join('')}</div>` : ''}
-    <h2>Popular destinations</h2>
-    <div class="dest">${cities.map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}"><strong>${esc(c.city)}</strong><small>${c.am ? esc(c.am) + ' · ' : ''}${c.count} stays</small></a>`).join('')}</div>
-    <div class="home">
-      <div>${cities.slice(0, 5).map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid four">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}</div>
-      <aside class="side">
-        ${run('homeSide', stats)}
-        <div class="panel">
-          <h3>Michu in numbers</h3>
-          <dl class="nums">
-            <div><dt>${stats.stays.toLocaleString()}</dt><dd>places to stay</dd></div>
-            <div><dt>${stats.towns}</dt><dd>towns</dd></div>
-            <div><dt>${stats.withPhone}</dt><dd>with a phone number</dd></div>
-            <div><dt>${stats.withPhotos}</dt><dd>with photos</dd></div>
-          </dl>
-        </div>
-        <div class="panel">
-          <h3>Browse by type</h3>
-          <ul class="types">${stats.types.map((t) => `<li><a href="#/s?types=${encodeURIComponent(t.type)}">${esc(t.type)}</a><span>${t.count.toLocaleString()}</span></li>`).join('')}</ul>
-        </div>
-        ${withPhotos.length ? `<div class="panel">
-          <h3>With photos</h3>
-          <ul class="mini">${withPhotos.slice(0, 4).map((l) => `<li><a href="#/rooms/${l.id}"><span class="thumb">${photo(l)}</span><span><b>${esc(l.title)}</b><small>${esc(l.type)} · ${esc(l.city)}</small></span></a></li>`).join('')}</ul>
-          <a class="link" href="#/s?photos=1">See all with photos ›</a>
-        </div>` : ''}
-      </aside>
-    </div>`;
+    <h2>Explore by town</h2>
+    <div class="towns">${cities.slice(0, 8).map((c, n) => `<a href="#/s?where=${encodeURIComponent(c.city)}" class="town t${n % 4}"${c.photo ? ` style="background-image:url('${esc(c.photo.src)}')"` : ''}><span><strong>${esc(c.city)}</strong><small>${c.count} stays</small></span></a>`).join('')}</div>
+    <p class="more-towns"><a href="#/s">Browse all ${stats.towns} towns and ${stats.stays.toLocaleString()} stays ›</a></p>
+    <h2>Browse by type</h2>
+    <div class="typechips">${stats.types.map((t) => `<a href="#/s?types=${encodeURIComponent(t.type)}">${esc(t.type)} <span>${t.count.toLocaleString()}</span></a>`).join('')}</div>
+    <div class="cta">${run('homeSide', stats)}</div>`;
+
 }
 
 function mapHtml(results) {

@@ -219,3 +219,16 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
   .chip,.reserve,.go{min-height:44px}
   .room-body{display:flex;flex-direction:column}.room-body .aside{order:-1}
 }
+
+/* simpler home */
+.towns{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.town{position:relative;display:flex;align-items:flex-end;min-height:150px;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:#0f766e center/cover}
+.town.t1{background-color:#d9622b}.town.t2{background-color:#0b5d56}.town.t3{background-color:#a27a2b}
+.town::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 70%)}
+.town span{position:relative;padding:14px 16px;display:flex;flex-direction:column}.town strong{font-size:20px}.town small{opacity:.9}
+.town:hover{transform:translateY(-2px);transition:.15s}
+.more-towns{margin:12px 0 0}.more-towns a{font-weight:600}
+.typechips{display:flex;flex-wrap:wrap;gap:10px}.typechips a{padding:10px 16px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:600}.typechips a span{color:var(--muted);font-weight:400;margin-left:4px}
+.typechips a:hover{border-color:var(--accent)}
+.cta{margin:34px 0 10px}.cta .panel,.cta>*{max-width:none}
+@media (max-width:900px){.towns{grid-template-columns:repeat(2,1fr)}.town{min-height:120px}}
