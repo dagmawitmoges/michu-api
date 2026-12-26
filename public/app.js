@@ -145,12 +145,9 @@ async function renderHome() {
       <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}<a href="#/s?where=Lalibela">Lalibela</a></div>
       <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Free for hosts to list</li></ul></div>${art}</div>
     ${withPhotos.length > 4 ? `<h2><a href="#/s?photos=1" class="more">Featured stays ›</a></h2><div class="grid four">${withPhotos.slice(0, 8).map((l) => cardHtml(l, new URLSearchParams())).join('')}</div>` : ''}
-    <h2>Explore by town</h2>
-    <div class="towns">${cities.slice(0, 8).map((c, n) => `<a href="#/s?where=${encodeURIComponent(c.city)}" class="town t${n % 4}"${c.photo ? ` style="background-image:url('${esc(c.photo.src)}')"` : ''}><span><strong>${esc(c.city)}</strong><small>${c.count} stays</small></span></a>`).join('')}</div>
-    <p class="more-towns"><a href="#/s">Browse all ${stats.towns} towns and ${stats.stays.toLocaleString()} stays ›</a></p>
-    <h2>Browse by type</h2>
-    <div class="typechips">${stats.types.map((t) => `<a href="#/s?types=${encodeURIComponent(t.type)}">${esc(t.type)} <span>${t.count.toLocaleString()}</span></a>`).join('')}</div>
-    <div class="cta">${run('homeSide', stats)}</div>`;
+    <h2>Popular destinations</h2>
+    <div class="dest">${cities.map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}"><strong>${esc(c.city)}</strong><small>${c.am ? esc(c.am) + ' · ' : ''}${c.count} stays</small></a>`).join('')}</div>
+    ${cities.slice(0, 5).map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid four">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}`;
 
 }
 
