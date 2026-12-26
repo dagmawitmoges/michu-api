@@ -1,11 +1,12 @@
 :root {
-  --ink: #2b1d14; --muted: #6b5d52; --line: #ecdcc4; --bg: #fffaf2; --card: #fff;
-  --accent: #c2410c; --accent-ink: #fff; --warm: #c2410c; --on-warm: #fff; --warm-text: #c2410c; --pop: #e8912d; --teal-dark: #3b2314; --cream: #fff1dc; --radius: 14px;
+  --ink: #1a1a1a; --muted: #5f6368; --line: #e4e4e4; --bg: #ffffff; --card: #fff;
+  --accent: #ff7a00; --accent-ink: #1a1a1a; --warm: #ff7a00; --on-warm: #1a1a1a; --warm-text: #c2410c; --pop: #ffb703; --teal-dark: #0f4d3f; --cream: #eef6f2; --radius: 14px;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink); background: var(--bg);
 }
 
-/* Colour themes. The default is coffee (cream, espresso brown, burnt orange). Try another with ?theme=orange, clay, teal, green or indigo (it is remembered in the browser). */
+/* Colour themes. The default is stay (white page, deep green brand, orange for the main action). Try another with ?theme=coffee, orange, clay, teal, green or indigo (it is remembered in the browser). */
+:root[data-theme="stay"] { --ink: #1a1a1a; --muted: #5f6368; --line: #e4e4e4; --bg: #ffffff; --accent: #ff7a00; --warm: #ff7a00; --warm-text: #c2410c; --on-warm: #1a1a1a; --pop: #ffb703; --teal-dark: #0f4d3f; --cream: #eef6f2; }
 :root[data-theme="coffee"] { --ink: #2b1d14; --muted: #6b5d52; --line: #ecdcc4; --bg: #fffaf2; --accent: #c2410c; --warm: #c2410c; --warm-text: #c2410c; --on-warm: #fff; --pop: #e8912d; --teal-dark: #3b2314; --cream: #fff1dc; }
 :root[data-theme="orange"] { --ink: #1a1a1a; --muted: #5f6368; --line: #e4e4e4; --bg: #ffffff; --accent: #ff7a00; --warm: #ff7a00; --warm-text: #c2410c; --on-warm: #1a1a1a; --pop: #ffb703; --teal-dark: #2b1700; --cream: #fff4e6; }
 :root[data-theme="clay"]   { --ink: #1a1a1a; --muted: #5f6368; --line: #e4e4e4; --bg: #ffffff; --accent: #c8643b; --warm: #b4532a; --warm-text: #b4532a; --on-warm: #fff; --pop: #f2c14e; --teal-dark: #4a2316; --cream: #fff3e6; }

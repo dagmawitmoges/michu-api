@@ -33,6 +33,7 @@ const { api, esc, birr, stars, run } = Michu;
 
 // Real photo when there is one, otherwise a drawn placeholder in the Michu teal, yellow and cream family.
 const THEME_PLACEHOLDERS = {
+  stay: [['#dcebe4', '#0f4d3f'], ['#e6f1ec', '#2f7d68'], ['#fde8cc', '#ff7a00'], ['#d9e8e1', '#1d6b57'], ['#f3ead9', '#0f4d3f']],
   coffee: [['#f3d9b1', '#c2410c'], ['#fde8c8', '#a3480f'], ['#efd9c3', '#7c2d12'], ['#f7e3c5', '#e8912d'], ['#ead7c2', '#8a5a3c']],
   orange: [['#ffe6d0', '#ff7a00'], ['#fff1c9', '#e8a200'], ['#ffe0cc', '#d95300'], ['#fff3dd', '#f28c28'], ['#fde8d8', '#b84a00']],
   teal: [['#d6efee', '#07918f'], ['#fff1cf', '#d98e00'], ['#dff3ef', '#05706e'], ['#ffeccc', '#067a78'], ['#e3f1f5', '#0b6f87']],
@@ -40,11 +41,11 @@ const THEME_PLACEHOLDERS = {
   clay: [['#fbe3d6', '#c8643b'], ['#fff0cc', '#c98f1d'], ['#f6e1d3', '#9c4a26'], ['#ffeccc', '#b4532a'], ['#f3e6dc', '#8a5a3c']],
   indigo: [['#dde5f6', '#2f4f9c'], ['#ffe9c7', '#e08600'], ['#e1e6f2', '#24407a'], ['#fff0d6', '#3b5bb5'], ['#e3ecf5', '#1f5f8b']],
 };
-// Pick a theme with ?theme=teal|green|clay|indigo or the links in the footer; the choice is remembered in this browser. Default: coffee.
+// Pick a theme with ?theme=teal|green|clay|indigo or the links in the footer; the choice is remembered in this browser. Default: stay.
 const THEME = (() => {
   let t = new URLSearchParams(location.search).get('theme');
   try { if (t && THEME_PLACEHOLDERS[t]) localStorage.setItem('michuTheme', t); else t = localStorage.getItem('michuTheme'); } catch (e) { /* storage blocked */ }
-  if (!THEME_PLACEHOLDERS[t]) t = 'coffee';
+  if (!THEME_PLACEHOLDERS[t]) t = 'stay';
   document.documentElement.dataset.theme = t;
   return t;
 })();
