@@ -261,3 +261,11 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .top .go svg{width:18px;height:18px}
 @media (max-width:760px){.top{padding:8px 14px 14px;gap:4px 10px;grid-template-columns:1fr;grid-template-areas:"brand" "nav" "search"}.top .nav{justify-content:flex-start}.nav .navlink,.nav .linkbtn{padding:6px 7px;font-size:13px}.nav .btn{margin-left:0}
   .top .search{grid-template-columns:1fr 1fr}.top .seg.where{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}.top .seg.guests{grid-column:1/-1;border-right:0;border-top:1px solid var(--line)}.top .go{grid-column:1/-1;padding:12px;justify-content:center}}
+
+/* home: featured stays in their own soft band; town rows are denser, six to a row */
+.featured{background:#f6f8f7;border-radius:16px;padding:6px 22px 26px;margin:0 0 8px}
+.grid.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 14px}
+.grid.six .card .name,.grid.six .card h3{font-size:14px}
+@media (max-width:1250px){.grid.six{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.grid.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.featured{padding:2px 12px 18px}}
