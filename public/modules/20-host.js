@@ -211,6 +211,7 @@
     app.innerHTML = `<div class="host">
       <h1>${esc(r.fields.title || r.base?.title)}</h1>
       <p><span class="status ${cls}">${label}</span> ${r.status === 'approved' ? `<a href="#/rooms/${r.id}">View the public page ›</a>` : ''}</p>
+      ${r.hasEdit ? '<div class="panel done"><b>Your changes are waiting for review.</b> Price, phone and facilities are already live. Name, town and photo changes go live once Michu approves them.</div>' : ''}
       ${r.status === 'approved' ? `<h2>Booking requests ${waiting ? `<span class="status pending">${waiting} new</span>` : ''}</h2><div id="inbox">${inboxHtml(inbox)}</div>` : ''}
       <h2>Listing details</h2>
       <form id="hostForm" class="hostform" novalidate>

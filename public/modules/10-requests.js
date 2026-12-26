@@ -51,7 +51,7 @@
     const [label, cls] = LABEL[r.status];
     document.title = `Request ${r.id} · Michu`;
     app.innerHTML = `<div class="host">
-      ${q.get('new') ? `<div class="panel done"><h1>Request sent</h1><p>The property will reply soon. Save this page: it is the only way to see your request. Your reference is <b>${r.id}</b>.</p></div>` : ''}
+      ${q.get('new') ? `<div class="panel done"><h1>Request sent</h1><p>The property will reply soon. Your reference is <b>${r.id}</b> and your private code is <b>${esc(code)}</b>. Save both: they are the only way to see your request on another phone or browser.</p><p><button class="btn ghost" id="copyLink">Copy my request link</button></p></div>` : ''}
       <h1>${esc(r.listingTitle)}</h1>
       <p><span class="status ${cls}">${label}</span></p>
       <div class="panel">
@@ -67,6 +67,7 @@
       </div>
       ${Michu.run('requestPage', r, code)}
     </div>`;
+    app.querySelector('#copyLink')?.addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(location.href.replace('&new=1', '')); e.target.textContent = 'Link copied'; } catch { e.target.textContent = location.href; } });
     app.querySelector('#cancelReq')?.addEventListener('click', async () => {
       if (!confirm('Cancel this request?')) return;
       try { await send('POST', `/api/requests/${id}/cancel?code=${encodeURIComponent(code)}`); renderRequest(m, new URLSearchParams({ code })); }
@@ -80,9 +81,13 @@
     app.innerHTML = `<div class="host"><h1>My trips</h1>
       <p class="sub">Requests you sent from this browser.</p>
       ${list.length ? `<ul class="trips">${list.map((t) => `<li><a href="#/request/${t.id}?code=${encodeURIComponent(t.code)}"><b>${esc(t.title)}</b><span class="sub">${fmtDate(t.in)} – ${fmtDate(t.out)} · ${t.id}</span></a></li>`).join('')}</ul>`
-        : '<p class="empty">No requests yet. Find a place and send a request.</p>'}</div>`;
+        : '<p class="empty">No requests yet. Find a place and send a request.</p>'}
+      <form id="findReq" class="panel"><h2 style="margin:0 0 8px;font-size:18px">Find a request from another device</h2>
+        <label>Reference<input name="id" placeholder="RQ…" required></label><label>Private code<input name="code" required></label>
+        <button class="btn">Find</button><p class="msg" id="findMsg"></p></form></div>`;
+    app.querySelector('#findReq').addEventListener('submit', (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); location.hash = `#/request/${v.id.trim().toUpperCase()}?code=${encodeURIComponent(v.code.trim())}`; });
   }
 
-  Michu.routes.push({ re: /^\/request\/(RQ[0-9A-F]+)$/, render: renderRequest });
+  Michu.routes.push({ re: /^\/request\/(RQ[0-9A-Fa-f]+)$/i, render: (m, q) => renderRequest([m[0], m[1].toUpperCase()], q) });
   Michu.routes.push({ re: /^\/trips$/, render: renderTrips });
 })();

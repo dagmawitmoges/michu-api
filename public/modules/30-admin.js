@@ -28,16 +28,23 @@
         ${r.kind === 'claim' ? `<p class="sub small">Existing listing: ${esc(r.base.title)}. Phone on file: ${esc(r.base.phone || 'none')}. Check the claimant by calling that number.</p>` : ''}
         <p>${f.priceEtb ? birr(f.priceEtb) + ' / night · ' : ''}${esc(f.phone || '')} ${esc(f.email || '')} ${f.website ? `· <a href="${esc(f.website)}" target="_blank" rel="noopener nofollow">website</a>` : ''}</p>
         ${f.description ? `<p class="sub">${esc(f.description)}</p>` : ''}
+        ${r.hasEdit ? `<div class="panel edit"><b>Edit waiting for review</b><dl class="facts">${Object.keys(r.fields).filter((k) => JSON.stringify(r.fields[k]) !== JSON.stringify((r.liveFields || {})[k])).map((k) => `<div><dt>${esc(k)}</dt><dd><s>${esc((r.liveFields || {})[k] ?? '')}</s> → <b>${esc(r.fields[k] ?? '')}</b></dd></div>`).join('') || '<div><dt>Photos</dt><dd>changed</dd></div>'}</dl>
+          <div class="actions"><button class="btn" data-a="edit-approve" data-id="${esc(r.id)}" data-c="${esc(r.createdAt)}">Approve edit</button><button class="btn ghost" data-a="edit-discard" data-id="${esc(r.id)}" data-c="${esc(r.createdAt)}">Discard edit</button></div></div>` : ''}
         ${r.photos.length ? `<div class="previews">${r.photos.map((p) => `<figure><img src="${esc(p.src)}" alt=""></figure>`).join('')}</div>` : ''}
         <div class="actions">
           ${r.status !== 'approved' ? `<button class="btn" data-s="approved" data-id="${esc(r.id)}" data-c="${esc(r.createdAt)}">Approve</button>` : ''}
           ${r.status !== 'rejected' ? `<button class="btn ghost" data-s="rejected" data-id="${esc(r.id)}" data-c="${esc(r.createdAt)}">Reject</button>` : ''}
         </div></article>`;
     };
-    const pending = list.filter((r) => r.status === 'pending');
+    const pending = list.filter((r) => r.status === 'pending' || r.hasEdit);
     app.innerHTML = `<div class="host wide"><h1>Review listings</h1>
       <p class="sub">${pending.length} waiting · ${list.length} in total</p>
       ${list.length ? list.map(row).join('') : '<p class="empty">Nothing submitted yet.</p>'}</div>`;
+    app.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await send('POST', '/api/admin/review?key=' + encodeURIComponent(key), { id: b.dataset.id, createdAt: b.dataset.c, action: b.dataset.a }); renderAdmin(); }
+      catch (e) { alert(e.message); b.disabled = false; }
+    }));
     app.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', async () => {
       b.disabled = true;
       try { await send('POST', '/api/admin/review?key=' + encodeURIComponent(key), { id: b.dataset.id, createdAt: b.dataset.c, status: b.dataset.s }); renderAdmin(); }

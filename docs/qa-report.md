@@ -46,3 +46,9 @@ Result: the engine is solid (123 of 130 API checks passed before fixes; accessib
 Search, filters, sorting, paging and back button; typeahead (English and Amharic); room pages; booking, status, cancel; saved stays; host submit with photo, manage page, admin approve, inbox accept, guest sees phone, review; input validation on all forms; script injection is shown as text, not run; fake images and `javascript:` links are rejected; private files and path tricks are not served; API v1 limits and errors; axe accessibility: 0 violations on home, search, room, host form and trips.
 
 Screenshots from the run: `docs/qa/` is not stored in the repo; they were sent in chat.
+
+
+## Update 2026-12-26: status after the fix pass
+Fixed and tested: 500 on null body, 413 on big uploads, corrupted localStorage, unknown routes, dev theme switcher, past check-in dates, double booking (guest and host side), owner edits after approval (held for admin review, with Approve/Discard buttons), claim squatting, 405 on wrong method, rate limits, guests over the limit, bookings on non-owner listings, hidden private homes, private request code + find-my-request form.
+Added: Help/Privacy/Terms, share, directions, offline app, town photos (2 towns so far), owner invite list (tools/owner-invites.js).
+Still open: Render free plan loses data on restart; maps (Leaflet); most places have no photo (owners must add theirs); full automated suite not re-run against the new rules.
