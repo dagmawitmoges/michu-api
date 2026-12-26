@@ -243,12 +243,24 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .cmpwrap{overflow-x:auto}.cmp{border-collapse:collapse;width:100%}.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.cmp thead th{background:#f6f6f4}
 .chips select{min-height:44px}
 
-/* header: links on the top row, search on its own row below */
-.top{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"brand nav" "search search";gap:6px 24px;align-items:center;padding:10px 32px 16px}
-.top .brand{grid-area:brand}.top .nav{grid-area:nav;justify-content:flex-end;gap:10px;flex-wrap:wrap}.top .search{grid-area:search;justify-self:center;width:100%;max-width:860px}
+/* header: a deep teal band with an Ethiopian-flag stripe; links on top, a boxed search panel below */
+.top{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"brand nav" "search search";gap:10px 24px;align-items:center;padding:12px 32px 22px;background:var(--teal-dark);border-bottom:0;color:#fff}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#078930 0 33.3%,#fcdd09 33.3% 66.6%,#da121a 66.6%)}
+.top .brand{grid-area:brand;color:#fff}.top .brand b{color:#fff}
+.top .nav{grid-area:nav;justify-content:flex-end;gap:4px;flex-wrap:wrap}
 .nav .links,.nav .acct{display:contents}
-.nav .navlink,.nav .linkbtn{font-size:14px;padding:6px 8px;border-radius:8px;text-decoration:none;color:inherit;background:none;border:0;cursor:pointer;font-family:inherit}
-.nav .navlink:hover,.nav .linkbtn:hover{background:#f3f3f1}
-.nav #langBtn{color:var(--teal-dark,#0f766e);font-weight:600}
-.nav .btn{padding:8px 14px;font-size:14px}
-@media (max-width:700px){.top{padding:8px 14px 12px;gap:4px 10px;grid-template-columns:1fr;grid-template-areas:"brand" "nav" "search"}.top .nav{gap:2px;justify-content:flex-start}.nav .navlink,.nav .linkbtn{padding:6px 5px;font-size:13px}}
+.nav .navlink,.nav .linkbtn{font-size:14px;padding:7px 10px;border-radius:6px;text-decoration:none;color:#d7ece8;background:none;border:0;cursor:pointer;font-family:inherit;font-weight:500}
+.nav .navlink:hover,.nav .linkbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav #langBtn{color:#ffd9a8;font-weight:700}
+.nav .btn,.nav .btn.ghost{background:var(--pop);border:0;color:#1a1a1a;font-weight:700;padding:9px 16px;font-size:14px;border-radius:6px;margin-left:6px}
+.nav .btn:hover{filter:brightness(1.06)}
+.top .search{grid-area:search;justify-self:center;width:100%;max-width:940px;display:grid;grid-template-columns:2.2fr 1fr 1fr .8fr auto;gap:8px;background:#fff;border:0;border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.top .seg{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#f6f8f7;justify-content:center}
+.top .seg:focus-within{border-color:var(--accent);background:#fff;box-shadow:0 0 0 2px rgba(15,118,110,.25)}
+.top .seg span{color:var(--accent);font-size:10.5px}
+.top .go{width:auto;height:auto;border-radius:6px;padding:0 24px;display:flex;gap:8px;align-items:center;background:var(--pop);color:#1a1a1a;font-weight:800;font-size:15px}
+.top .go svg{width:18px;height:18px}
+@media (max-width:760px){.top{padding:10px 14px 20px;gap:6px 10px;grid-template-columns:1fr;grid-template-areas:"brand" "nav" "search"}.top .nav{justify-content:flex-start}.nav .navlink,.nav .linkbtn{padding:6px 7px;font-size:13px}
+  .top .search{grid-template-columns:1fr 1fr}.top .seg.where{grid-column:1/-1}.top .go{grid-column:1/-1;padding:12px;justify-content:center}}
+.top .go{align-self:stretch;min-height:52px}
+@media (max-width:760px){.top .seg.guests{grid-column:1/-1}}
