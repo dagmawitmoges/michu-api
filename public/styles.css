@@ -185,3 +185,25 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 /* Header links (filled by modules) */
 .nav { display: flex; align-items: center; gap: 6px; flex: none; }
 .panel.done { margin-bottom: 20px; }
+
+/* Home hero variants: ?hero=light (default), ?hero=full, ?hero=split. Phones keep the stacked layout. */
+@media (min-width: 761px) {
+  .hero[data-v="light"] { background: linear-gradient(120deg, #f3f9f7 0%, #e3f1ed 100%); color: var(--ink); border: 1px solid #d5e7e2; padding: 26px 26px 26px 56px; }
+  .hero[data-v="light"] .hero-text { width: 48%; }
+  .hero[data-v="light"] h1 { color: var(--teal-dark); }
+  .hero[data-v="light"] .sub { color: #3f5550; }
+  .hero[data-v="light"] .hero-chips { color: #3f5550; }
+  .hero[data-v="light"] .hero-chips a { background: #fff; border: 1px solid #cfe3de; color: var(--ink); }
+  .hero[data-v="light"] .hero-chips a:hover { border-color: var(--accent); color: var(--warm-text); background: #fff; }
+  .hero[data-v="light"] .hero-points { color: var(--teal-dark); }
+  .hero[data-v="light"] .hero-points li::before { color: #e85d1f; }
+  .hero[data-v="light"] .hero-photo { position: relative; flex: 1 1 auto; width: auto; align-self: stretch; min-height: 290px; margin: 0 0 0 28px; border-radius: 16px; overflow: hidden; -webkit-mask-image: none; mask-image: none; box-shadow: 0 8px 24px rgba(11,61,56,.18); }
+  .hero[data-v="light"] .hero-photo img { object-position: 30% 55%; }
+  .hero[data-v="light"] .hero-photo figcaption { left: 0; right: 0; bottom: 0; padding: 22px 14px 9px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+
+  .hero[data-v="full"] { background: #0d4d46; }
+  .hero[data-v="full"] .hero-photo { inset: 0; width: 100%; -webkit-mask-image: none; mask-image: none; }
+  .hero[data-v="full"] .hero-photo img { transform: scaleX(-1); object-position: 50% 58%; }
+  .hero[data-v="full"]::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8,48,43,.82) 0%, rgba(8,48,43,.58) 38%, rgba(8,48,43,.08) 72%, rgba(8,48,43,0) 100%); }
+  .hero[data-v="full"] .hero-photo figcaption { z-index: 3; }
+}

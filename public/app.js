@@ -133,11 +133,21 @@ Michu.cardHtml = function cardHtml(l, q = new URLSearchParams()) {
 };
 const cardHtml = Michu.cardHtml;
 
+const HERO = (() => {
+  let v = 'light';
+  try {
+    const q = new URLSearchParams(location.search).get('hero') || new URLSearchParams((location.hash.split('?')[1]) || '').get('hero');
+    if (q) localStorage.setItem('michu.hero', q);
+    v = localStorage.getItem('michu.hero') || v;
+  } catch (e) {}
+  return ['light', 'full', 'split'].includes(v) ? v : 'light';
+})();
+
 async function renderHome() {
   document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
   const { cities, stats, withPhotos } = await api('/api/home');
   const art = `<figure class="hero-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager" onerror="this.parentNode.remove()"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure>`;
-  app.innerHTML = `<div class="hero"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
+  app.innerHTML = `<div class="hero" data-v="${HERO}"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
       <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
       <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}<a href="#/s?where=Lalibela">Lalibela</a></div>
       <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Free for hosts to list</li></ul></div>${art}</div>
