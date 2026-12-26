@@ -31,10 +31,31 @@ const Michu = window.Michu = {
 };
 const { api, esc, birr, stars, run } = Michu;
 
-// Real photo when there is one, otherwise a drawn placeholder coloured by property type.
+// Real photo when there is one, otherwise a drawn placeholder in the Michu teal, yellow and cream family.
+const THEME_PLACEHOLDERS = {
+  teal: [['#d6efee', '#07918f'], ['#fff1cf', '#d98e00'], ['#dff3ef', '#05706e'], ['#ffeccc', '#067a78'], ['#e3f1f5', '#0b6f87']],
+  green: [['#dcefe3', '#1f7a4d'], ['#fff0c2', '#c99400'], ['#e6f1d8', '#4f7d1f'], ['#ffeccc', '#17663f'], ['#e2efe9', '#0f5c47']],
+  clay: [['#fbe3d6', '#c8643b'], ['#fff0cc', '#c98f1d'], ['#f6e1d3', '#9c4a26'], ['#ffeccc', '#b4532a'], ['#f3e6dc', '#8a5a3c']],
+  indigo: [['#dde5f6', '#2f4f9c'], ['#ffe9c7', '#e08600'], ['#e1e6f2', '#24407a'], ['#fff0d6', '#3b5bb5'], ['#e3ecf5', '#1f5f8b']],
+};
+// Pick a theme with ?theme=teal|green|clay|indigo or the links in the footer; the choice is remembered in this browser. Default: clay (orange).
+const THEME = (() => {
+  let t = new URLSearchParams(location.search).get('theme');
+  try { if (t && THEME_PLACEHOLDERS[t]) localStorage.setItem('michuTheme', t); else t = localStorage.getItem('michuTheme'); } catch (e) { /* storage blocked */ }
+  if (!THEME_PLACEHOLDERS[t]) t = 'clay';
+  document.documentElement.dataset.theme = t;
+  return t;
+})();
+const PLACEHOLDER_COLOURS = THEME_PLACEHOLDERS[THEME];
+document.addEventListener('DOMContentLoaded', () => {
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || meta.content;
+  const foot = document.querySelector('footer.foot');
+  if (foot) foot.insertAdjacentHTML('beforeend', ' · Colours: ' + Object.keys(THEME_PLACEHOLDERS).map((k) => k === THEME ? `<b>${k}</b>` : `<a href="?theme=${k}">${k}</a>`).join(' · '));
+});
 function placeholder(l, variant) {
-  const [bg, fg] = l.palette;
   const seed = [...l.id].reduce((a, c) => a + c.charCodeAt(0), 0) + variant * 7;
+  const [bg, fg] = PLACEHOLDER_COLOURS[seed % PLACEHOLDER_COLOURS.length];
   const hill = 120 + (seed % 5) * 12;
   const x = 60 + (seed % 9) * 22;
   const tall = l.type === 'Hotel' || l.type === 'Apartment';

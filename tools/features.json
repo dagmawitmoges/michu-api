@@ -91,6 +91,14 @@
     ]
   },
   {
+    "message": "Add a new look with four colour themes (clay default, teal, green, indigo)",
+    "paths": [
+      "public/styles.css",
+      "public/index.html",
+      "public/app.js"
+    ]
+  },
+  {
     "message": "Add README and research notes",
     "paths": [
       "README.md",

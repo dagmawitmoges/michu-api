@@ -1,9 +1,16 @@
 :root {
   --ink: #1a1a1a; --muted: #5f6368; --line: #e4e4e4; --bg: #ffffff; --card: #fff;
-  --accent: #d62828; --accent-ink: #fff; --warm: #d62828; --radius: 14px;
+  --accent: #c8643b; --accent-ink: #fff; --warm: #b4532a; --pop: #f2c14e; --teal-dark: #4a2316; --cream: #fff3e6; --radius: 14px;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink); background: var(--bg);
 }
+
+/* Colour themes. The default is clay (orange). Try another with ?theme=teal, ?theme=green or ?theme=indigo (it is remembered in the browser). */
+:root[data-theme="green"]  { --accent: #1f7a4d; --warm: #17663f; --pop: #f4b400; --teal-dark: #0d3b24; --cream: #fff7e0; }
+:root[data-theme="teal"]   { --accent: #07918f; --warm: #067a78; --pop: #ffb81c; --teal-dark: #05403f; --cream: #fff6e5; }
+:root[data-theme="clay"]   { --accent: #c8643b; --warm: #b4532a; --pop: #f2c14e; --teal-dark: #4a2316; --cream: #fff3e6; }
+:root[data-theme="indigo"] { --accent: #2f4f9c; --warm: #24407a; --pop: #ff9f1c; --teal-dark: #14264a; --cream: #fff4e2; }
+
 * { box-sizing: border-box; }
 body { margin: 0; }
 a { color: inherit; }
@@ -11,7 +18,7 @@ button { font: inherit; cursor: pointer; }
 
 .top { position: sticky; top: 0; z-index: 10; display: flex; gap: 24px; align-items: center; padding: 14px 32px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--accent); font-size: 21px; letter-spacing: -0.5px; }
-.brand b { color: var(--warm); font-weight: 800; font-size: 24px; letter-spacing: -.8px; }
+.brand b { color: var(--teal-dark); font-weight: 800; font-size: 24px; letter-spacing: -.8px; }
 
 .search { display: flex; align-items: center; flex: 1; max-width: 820px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 3px 12px rgba(0,0,0,.06); padding: 4px 4px 4px 0; }
 .seg { display: flex; flex-direction: column; padding: 6px 18px; border-right: 1px solid var(--line); min-width: 0; }
@@ -81,7 +88,7 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .lines { margin-top: 14px; font-size: 15px; }
 .lines div { display: flex; justify-content: space-between; padding: 5px 0; }
 .lines .tot { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; font-weight: 700; }
-.msg { font-size: 14px; margin-top: 10px; } .msg.err { color: #b3261e; } .msg.ok { color: var(--accent); }
+.msg { font-size: 14px; margin-top: 10px; } .msg.err { color: #b3261e; } .msg.ok { color: var(--warm); }
 .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1000px) {
