@@ -7,7 +7,7 @@
   const count = () => saved().size;
   const navCount = () => { const el = document.getElementById('savedCount'); if (el) el.textContent = count() ? ` (${count()})` : ''; };
 
-  Michu.hooks.nav.push(() => `<a href="#/saved" class="navlink">♥ Saved<span id="savedCount">${count() ? ` (${count()})` : ''}</span></a>`);
+  Michu.hooks.nav.push(() => `<a href="#/saved" class="navlink">♥ Saved stays<span id="savedCount">${count() ? ` (${count()})` : ''}</span></a>`);
   Michu.hooks.cardPhoto.push((l) => {
     const on = saved().has(l.id);
     return `<button class="heart" type="button" data-save="${l.id}" aria-pressed="${on}" aria-label="${on ? 'Remove from saved' : 'Save'}">♥</button>`;

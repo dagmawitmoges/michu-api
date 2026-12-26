@@ -6,7 +6,7 @@
   Michu.hostStatus = STATUS;
 
   // Hooks into the core pages.
-  Michu.hooks.nav.push(() => '<a href="#/host/new" class="btn ghost">List your property</a>');
+  Michu.hooks.navMain.push(() => '<a href="#/host/new" class="btn ghost">List your property</a>');
   Michu.hooks.homeSide.push(() => `<div class="panel host-cta">
       <h3>Own a hotel or apartment?</h3>
       <p>List it on Michu for free. Add your photos, prices and phone number, and guests contact you directly.</p>

@@ -242,3 +242,15 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .mini-actions .report{margin-top:12px}.mini-actions summary{cursor:pointer;color:var(--muted);font-size:14px}
 .cmpwrap{overflow-x:auto}.cmp{border-collapse:collapse;width:100%}.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.cmp thead th{background:#f6f6f4}
 .chips select{min-height:44px}
+
+/* header: one button and one menu */
+.nav{position:relative;gap:8px}
+.menubtn{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;line-height:1}
+.menubtn:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:8px;z-index:50;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu .navlink,.menu .linkbtn{display:block;padding:11px 12px;border-radius:8px;text-align:left;text-decoration:none;color:inherit;font:inherit;background:none;border:0;cursor:pointer;width:100%}
+.menu .navlink:hover,.menu .linkbtn:hover{background:#f3f3f1}
+.menu .acct{display:flex;flex-direction:column;border-bottom:1px solid var(--line);margin-bottom:6px;padding-bottom:6px}
+.menu .who{padding:8px 12px;font-weight:700}.menu .who small{display:block;font-weight:400;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.menu #langBtn{color:var(--accent,#0f766e);font-weight:600}

@@ -5,13 +5,23 @@ const app = document.getElementById('app');
 // No inline handlers anywhere (the page's Content-Security-Policy forbids them).
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.hero-photo')) e.target.closest('.hero-photo').remove(); }, true);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-reload]')) location.reload(); });
+// Header menu: one button holds the account, trips, saved, help and language links.
+document.addEventListener('click', (e) => {
+  const m = document.getElementById('menu'), b = document.getElementById('menuBtn');
+  if (!m) return;
+  const open = !!e.target.closest('#menuBtn') && m.hidden;
+  m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+});
+addEventListener('hashchange', () => { const m = document.getElementById('menu'); if (m) m.hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('menu'); if (m) m.hidden = true; } });
 const form = document.getElementById('search');
 
 const Michu = window.Michu = {
   app, meta: {},
   routes: [], // { re: /^\/path$/, render: async (match, q) => {} }
   hooks: {
-    nav: [],         // () => html           header links
+    nav: [],         // () => html           links inside the header menu
+    navMain: [],     // () => html           the one button next to the menu
     cardPhoto: [],   // (l) => html          overlay inside a card photo
     cardBody: [],    // (l) => html          extra line under a card
     roomSections: [],// (l, q) => html       sections on the listing page
@@ -312,7 +322,7 @@ Michu.route = route;
   const wake = setTimeout(() => { app.innerHTML = '<p class="empty">Waking the server up… the free hosting sleeps when idle, this takes up to a minute.</p>'; }, 4000);
   try { Michu.meta = await api('/api/meta'); clearTimeout(wake); }
   catch (e) { clearTimeout(wake); app.innerHTML = '<p class="empty">Michu could not reach the server. Check your connection. <button class="linkbtn" data-reload>Try again</button></p>'; return; }
-  document.getElementById('nav').innerHTML = run('nav');
+  document.getElementById('nav').innerHTML = `${run('navMain')}<button type="button" class="menubtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu">☰</button><div class="menu" id="menu" hidden>${run('nav')}</div>`;
   window.addEventListener('hashchange', route);
   route();
 })();
