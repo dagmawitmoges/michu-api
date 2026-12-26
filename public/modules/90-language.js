@@ -3,7 +3,7 @@
 (() => {
   const LANG_KEY = 'michu.lang';
   const lang = () => { try { return localStorage.getItem(LANG_KEY) || 'en'; } catch { return 'en'; } };
-  Michu.hooks.nav.push(() => `<button type="button" class="linkbtn" id="langBtn" aria-label="Language">${lang() === 'am' ? 'English' : 'አማርኛ'}</button>`);
+  Michu.hooks.nav.push(() => `<button type="button" class="linkbtn" id="langBtn" aria-label="Language">${lang() === 'am' ? '🌐 English' : '🌐 አማርኛ'}</button>`);
   document.addEventListener('click', (e) => { if (e.target.id === 'langBtn') { localStorage.setItem(LANG_KEY, lang() === 'am' ? 'en' : 'am'); location.reload(); } });
   if (lang() !== 'am') return;
   document.documentElement.lang = 'am';

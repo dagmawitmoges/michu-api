@@ -322,7 +322,13 @@ Michu.route = route;
   const wake = setTimeout(() => { app.innerHTML = '<p class="empty">Waking the server up… the free hosting sleeps when idle, this takes up to a minute.</p>'; }, 4000);
   try { Michu.meta = await api('/api/meta'); clearTimeout(wake); }
   catch (e) { clearTimeout(wake); app.innerHTML = '<p class="empty">Michu could not reach the server. Check your connection. <button class="linkbtn" data-reload>Try again</button></p>'; return; }
-  document.getElementById('nav').innerHTML = `<div class="links">${run('nav')}</div>${run('navMain')}`;
+  {
+    // Important links stay in the header (marked data-pin); the rest go behind the ⋯ button.
+    const t = document.createElement('template'); t.innerHTML = run('nav');
+    const pinned = [], more = [];
+    for (const el of t.content.children) (el.hasAttribute('data-pin') || el.id === 'acct' ? pinned : more).push(el.outerHTML);
+    document.getElementById('nav').innerHTML = `<div class="links">${pinned.join('')}</div>${run('navMain')}<button type="button" class="menubtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button><div class="menu" id="menu" hidden>${more.join('')}</div>`;
+  }
   window.addEventListener('hashchange', route);
   route();
 })();
