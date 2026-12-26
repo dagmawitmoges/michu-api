@@ -1,15 +1,16 @@
 :root {
   --ink: #1a1a1a; --muted: #5f6368; --line: #e4e4e4; --bg: #ffffff; --card: #fff;
-  --accent: #c8643b; --accent-ink: #fff; --warm: #b4532a; --pop: #f2c14e; --teal-dark: #4a2316; --cream: #fff3e6; --radius: 14px;
+  --accent: #ff7a00; --accent-ink: #1a1a1a; --warm: #ff7a00; --on-warm: #1a1a1a; --warm-text: #c2410c; --pop: #ffb703; --teal-dark: #2b1700; --cream: #fff4e6; --radius: 14px;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink); background: var(--bg);
 }
 
-/* Colour themes. The default is clay (orange). Try another with ?theme=teal, ?theme=green or ?theme=indigo (it is remembered in the browser). */
-:root[data-theme="green"]  { --accent: #1f7a4d; --warm: #17663f; --pop: #f4b400; --teal-dark: #0d3b24; --cream: #fff7e0; }
-:root[data-theme="teal"]   { --accent: #07918f; --warm: #067a78; --pop: #ffb81c; --teal-dark: #05403f; --cream: #fff6e5; }
-:root[data-theme="clay"]   { --accent: #c8643b; --warm: #b4532a; --pop: #f2c14e; --teal-dark: #4a2316; --cream: #fff3e6; }
-:root[data-theme="indigo"] { --accent: #2f4f9c; --warm: #24407a; --pop: #ff9f1c; --teal-dark: #14264a; --cream: #fff4e2; }
+/* Colour themes. The default is orange. Try another with ?theme=clay, ?theme=teal, ?theme=green or ?theme=indigo (it is remembered in the browser). */
+:root[data-theme="orange"] { --accent: #ff7a00; --warm: #ff7a00; --warm-text: #c2410c; --on-warm: #1a1a1a; --pop: #ffb703; --teal-dark: #2b1700; --cream: #fff4e6; }
+:root[data-theme="clay"]   { --accent: #c8643b; --warm: #b4532a; --warm-text: #b4532a; --on-warm: #fff; --pop: #f2c14e; --teal-dark: #4a2316; --cream: #fff3e6; }
+:root[data-theme="teal"]   { --accent: #07918f; --warm: #067a78; --warm-text: #067a78; --on-warm: #fff; --pop: #ffb81c; --teal-dark: #05403f; --cream: #fff6e5; }
+:root[data-theme="green"]  { --accent: #1f7a4d; --warm: #17663f; --warm-text: #17663f; --on-warm: #fff; --pop: #f4b400; --teal-dark: #0d3b24; --cream: #fff7e0; }
+:root[data-theme="indigo"] { --accent: #2f4f9c; --warm: #24407a; --warm-text: #24407a; --on-warm: #fff; --pop: #ff9f1c; --teal-dark: #14264a; --cream: #fff4e2; }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -26,7 +27,7 @@ button { font: inherit; cursor: pointer; }
 .seg span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
 .seg input { border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; padding: 2px 0; }
 .where { flex: 1.6; } .guests { width: 100px; }
-.go { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--warm); color: #fff; display: grid; place-items: center; flex: none; }
+.go { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--warm); color: var(--on-warm); display: grid; place-items: center; flex: none; }
 .go:hover { filter: brightness(.92); }
 
 main { padding: 28px 32px 60px; max-width: 1440px; margin: 0 auto; outline: none; }
@@ -83,12 +84,12 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .book label + label { border-left: 1px solid #b7b2a6; }
 .book label.wide { grid-column: span 2; border-left: 0; border-top: 1px solid #b7b2a6; }
 .book input { border: 0; font: inherit; font-size: 14px; font-weight: 400; text-transform: none; outline: none; background: none; }
-.reserve { width: 100%; border: 0; border-radius: 10px; padding: 14px; background: var(--warm); color: #fff; font-weight: 600; font-size: 16px; }
+.reserve { width: 100%; border: 0; border-radius: 10px; padding: 14px; background: var(--warm); color: var(--on-warm); font-weight: 600; font-size: 16px; }
 .reserve:disabled { opacity: .5; cursor: not-allowed; }
 .lines { margin-top: 14px; font-size: 15px; }
 .lines div { display: flex; justify-content: space-between; padding: 5px 0; }
 .lines .tot { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; font-weight: 700; }
-.msg { font-size: 14px; margin-top: 10px; } .msg.err { color: #b3261e; } .msg.ok { color: var(--warm); }
+.msg { font-size: 14px; margin-top: 10px; } .msg.err { color: #b3261e; } .msg.ok { color: var(--warm-text); }
 .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1000px) {
@@ -125,17 +126,17 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .side { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 18px; margin-top: 34px; }
 .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: var(--card); }
 .panel h3 { margin: 0 0 10px; font-size: 17px; }
-.btn { display: inline-block; border: 0; border-radius: 10px; padding: 11px 18px; background: var(--warm); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; font-size: 15px; }
+.btn { display: inline-block; border: 0; border-radius: 10px; padding: 11px 18px; background: var(--warm); color: var(--on-warm); font-weight: 600; text-decoration: none; cursor: pointer; font-size: 15px; }
 .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 .btn:hover { filter: brightness(.95); }
 .link { display: inline-block; margin-top: 12px; font-size: 14px; color: var(--ink); }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; }
-.nums dt { font-size: 24px; font-weight: 800; color: var(--warm); }
+.nums dt { font-size: 24px; font-weight: 800; color: var(--warm-text); }
 .nums dd { margin: 0; color: var(--muted); font-size: 13px; }
 .types { list-style: none; padding: 0; margin: 0; }
 .types li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .types li:last-child { border-bottom: 0; }
-.types a { text-decoration: none; } .types a:hover { color: var(--warm); }
+.types a { text-decoration: none; } .types a:hover { color: var(--warm-text); }
 .types span { color: var(--muted); }
 .mini { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .mini a { display: flex; gap: 12px; align-items: center; text-decoration: none; }

@@ -9,5 +9,5 @@
 .facts dt { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
 .facts dd { margin: 2px 0 0; font-weight: 600; }
 .trips { list-style: none; padding: 0; } .trips a { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
-.trips a:hover b { color: var(--warm); }
+.trips a:hover b { color: var(--warm-text); }
 @media (max-width: 700px) { .facts { grid-template-columns: 1fr 1fr; } }
