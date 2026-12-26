@@ -29,6 +29,9 @@ ctx.route('GET', '/api/modules', () => {
   }));
 });
 
+const CSP = ["default-src 'self'", "script-src 'self' https://cdn.jsdelivr.net", "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "img-src 'self' data: blob: https://*.wikimedia.org https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://cdn.jsdelivr.net", "connect-src 'self'",
+  "font-src 'self' data:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"].join('; ');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.txt': 'text/plain',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 
@@ -54,7 +57,8 @@ http.createServer(async (req, res) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     const type = TYPES[path.extname(file)] || 'application/octet-stream';
     const headers = { 'Content-Type': type.startsWith('text') ? type + '; charset=utf-8' : type, 'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
+      'Content-Security-Policy': CSP, ...(req.headers['x-forwarded-proto'] === 'https' ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
       'Cache-Control': /\.(jpg|png|webp)$/.test(file) ? 'public, max-age=86400' : 'no-cache' };
     if (/text|svg/.test(type) && buf.length > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
       headers['Content-Encoding'] = 'gzip'; headers.Vary = 'Accept-Encoding';

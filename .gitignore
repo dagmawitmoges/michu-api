@@ -11,3 +11,6 @@ tools/publish.log
 data/michu.db*
 data/api-keys.json
 owner-invites.csv
+data/admin-login.txt
+data/users.json
+data/private/

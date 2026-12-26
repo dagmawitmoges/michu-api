@@ -8,7 +8,7 @@ const { places } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data',
 const photos = require('../data/photos.json').photos;
 const rows = places.filter((p) => p.phone && !photos[p.id] && (!town || p.city === town)).map((p) => {
   const phone = String(p.phone).split(/[;,/]/)[0].replace(/[^\d+]/g, '');
-  const link = `${site}/#/host?mode=claim&id=${p.id}`;
+  const link = `${site}/#/host/new?mode=claim&id=${p.id}`;
   const msg = `Hello ${p.title}, your property is listed on Michu, a free stay-finder for Ethiopia. Add your own photos and prices and receive booking requests directly: ${link}`;
   return { title: p.title, city: p.city, phone, link, wa: phone ? `https://wa.me/${phone.replace(/^\+/, '').replace(/^0/, '251')}?text=${encodeURIComponent(msg)}` : '' };
 });

@@ -2,6 +2,9 @@
 // Feature modules in /modules/*.js add pages and pieces through Michu.routes and Michu.hooks.
 // Listing data © OpenStreetMap contributors (ODbL).
 const app = document.getElementById('app');
+// No inline handlers anywhere (the page's Content-Security-Policy forbids them).
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.hero-photo')) e.target.closest('.hero-photo').remove(); }, true);
+document.addEventListener('click', (e) => { if (e.target.closest('[data-reload]')) location.reload(); });
 const form = document.getElementById('search');
 
 const Michu = window.Michu = {
@@ -18,7 +21,7 @@ const Michu = window.Michu = {
   },
   api: (p) => fetch(p).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }),
   send: async (method, url, body) => {
-    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Michu': '1' }, body: JSON.stringify(body ?? {}) });
     const j = await r.json().catch(() => ({ error: 'Unexpected server reply' }));
     if (!r.ok) throw new Error(j.error || r.statusText);
     return j;
@@ -142,7 +145,7 @@ async function renderHome() {
   const { stats, withPhotos } = home;
   const ORDER = ['Hawassa', 'Adama', 'Addis Ababa', 'Bahir Dar', 'Gondar', 'Lalibela', 'Dire Dawa', 'Mekelle'];
   const cities = ORDER.map((n) => home.cities.find((c) => c.city === n)).filter(Boolean);
-  const art = `<figure class="hero-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager" onerror="this.parentNode.remove()"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure>`;
+  const art = `<figure class="hero-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure>`;
   app.innerHTML = `<div class="hero" data-v="${HERO}"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
       <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
       <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}</div>
@@ -308,7 +311,7 @@ Michu.route = route;
   }
   const wake = setTimeout(() => { app.innerHTML = '<p class="empty">Waking the server up… the free hosting sleeps when idle, this takes up to a minute.</p>'; }, 4000);
   try { Michu.meta = await api('/api/meta'); clearTimeout(wake); }
-  catch (e) { clearTimeout(wake); app.innerHTML = '<p class="empty">Michu could not reach the server. Check your connection. <button class="linkbtn" onclick="location.reload()">Try again</button></p>'; return; }
+  catch (e) { clearTimeout(wake); app.innerHTML = '<p class="empty">Michu could not reach the server. Check your connection. <button class="linkbtn" data-reload>Try again</button></p>'; return; }
   document.getElementById('nav').innerHTML = run('nav');
   window.addEventListener('hashchange', route);
   route();

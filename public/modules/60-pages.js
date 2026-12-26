@@ -13,9 +13,10 @@
       <h2>Something is wrong on a listing</h2><p>Contact ${email()} with the listing name and what is wrong.</p>`) },
     { re: /^\/privacy$/, render: () => wrap('Privacy', `
       <p>Michu collects only what is needed to pass a booking request to a property.</p>
-      <h2>What we keep</h2><p>For a booking request: your name, phone, dates, number of guests and optional message. For hosts: name, phone, email, property details and photos. Guests are never shown to anyone except the property they wrote to.</p>
-      <h2>What we do not do</h2><p>We do not sell data, show ads or use tracking cookies. Your saved stays and trips are kept in your own browser.</p>
-      <h2>Your choices</h2><p>To have your data removed, contact ${email()}.</p>
+      <h2>What we keep</h2><p>For a booking request: your name, phone, dates, number of guests and optional message. For owners with an account: name, email, phone and a password (stored only as a one-way hash, never readable by anyone), plus property details and photos. Guests are never shown to anyone except the property they wrote to.</p>
+      <h2>Proof of ownership</h2><p>To get a Verified badge, owners send their business licence number and a scan of the licence. Only the Michu admin can see the scan, and it is deleted as soon as it has been checked; only the licence number is kept. We ask for no ID card or bank details.</p>
+      <h2>What we do not do</h2><p>We do not sell data or show ads. The only cookie is the sign-in cookie for owners and the admin; there are no tracking cookies. Your saved stays and trips are kept in your own browser.</p>
+      <h2>Your choices</h2><p>Owners can delete their account and listings at any time on the Account page. For a booking request or anything else, contact ${email()}.</p>
       <p class="sub small">Listing data comes from OpenStreetMap contributors (ODbL). Area photos are from Wikimedia Commons under their own licences, credited where shown.</p>`) },
     { re: /^\/terms$/, render: () => wrap('Terms', `
       <p>Michu is a directory and request service, not a hotel or a booking agent.</p>
