@@ -1,4 +1,4 @@
 # Photo credits
 
-- Home page hero: "Lake Kuriftu" by Mjr74, Wikimedia Commons, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). File: Lake_Kuriftu.jpg. The credit is shown under the photo on the page. The photo only illustrates a resort-style stay by a lake; it does not mean Kuriftu is a Michu partner.
+- Home page hero: evening terrace photo courtesy of Kuriftu Resort & Spa, Addis Ababa, used with the resort's permission (keep the written permission on file). Stored in public/img/hero-kuriftu.jpg. The credit is shown under the photo. Using it does not make Kuriftu a Michu partner unless they agree to that.
 - Place photos come from Wikimedia Commons with their own licences (see data/photos.json).
