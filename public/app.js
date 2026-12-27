@@ -292,9 +292,13 @@ async function renderRoom(id, q) {
   });
 }
 
+const homeBar = () => document.body.classList.toggle('scrolled', document.body.classList.contains('hp') && scrollY > 240);
+addEventListener('scroll', homeBar, { passive: true });
 async function route() {
   const { route: r, q } = readState();
   syncForm(q);
+  document.body.classList.toggle('hp', r === '/' || r === '');
+  document.body.classList.remove('scrolled');
   for (const m of Michu.routes) {
     const match = r.match(m.re);
     if (match) { await m.render(match, q); return done(r); }
