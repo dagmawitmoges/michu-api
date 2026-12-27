@@ -48,7 +48,7 @@
     const verifyHtml = `<h2>Verify a listing</h2><div class="panel"><p class="sub small">After you call the number on file and confirm it belongs to the owner, mark it verified. It then shows a badge to guests.</p>
       <form id="vf"><label>Find a listing<input name="q" placeholder="Name of the hotel"></label><button class="btn ghost">Search</button></form><div id="vres"></div><p class="sub small">${vids.length} verified so far.</p></div>`;
     const pending = list.filter((r) => r.status === 'pending' || r.hasEdit);
-    app.innerHTML = `<div class="host wide"><h1>Review listings</h1>
+    app.innerHTML = `<div class="host wide"><h1>Review listings</h1><p class="sub"><a href="#/feedback-admin">Tester feedback and demo reset ›</a></p>
       <p class="sub">${pending.length} waiting · ${list.length} in total</p>
       ${list.length ? list.map(row).join('') : '<p class="empty">Nothing submitted yet.</p>'}${reportsHtml}${verifyHtml}</div>`;
     app.querySelectorAll('[data-rp]').forEach((b) => b.addEventListener('click', async () => { try { await send('POST', '/api/admin/reports', { id: b.dataset.rp, status: b.dataset.st }); renderAdmin(); } catch (e) { alert(e.message); } }));

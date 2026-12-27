@@ -24,3 +24,6 @@ Cancel at least 48 hours before check-in: full refund (sent through Chapa; if th
 
 ## Not done yet
 Paying owners out (needs Chapa split payments or a company agreement), receipts by email, Chapa live-mode check with a real account, the signature header format confirmed against a real Chapa webhook.
+
+## Demo mode and testers
+`MICHU_DEMO=1` adds a shared demo owner and three stays marked "(test listing)", so testers can run request, accept and pay without registering. The sign-in is shown on the Try Michu page (`#/test`). Demo accounts cannot change their password. Admin: `#/feedback-admin` shows tester feedback and has a button that wipes the demo requests and payments. Turn it off before real hotels go live (remove the variable).
