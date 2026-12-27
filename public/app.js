@@ -153,7 +153,7 @@ async function renderHome() {
   document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
   const home = await api('/api/home');
   const { stats, withPhotos } = home;
-  const ORDER = ['Hawassa', 'Adama', 'Addis Ababa', 'Bahir Dar', 'Gondar', 'Lalibela', 'Dire Dawa', 'Mekelle'];
+  const ORDER = ['Addis Ababa', 'Hawassa', 'Adama', 'Bahir Dar', 'Gondar', 'Lalibela', 'Dire Dawa', 'Mekelle'];
   const cities = ORDER.map((n) => home.cities.find((c) => c.city === n)).filter(Boolean);
   const art = `<figure class="hero-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure>`;
   app.innerHTML = `<div class="hero" data-v="${HERO}"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
