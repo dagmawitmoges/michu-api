@@ -158,8 +158,8 @@ async function renderHome() {
   app.innerHTML = `<div class="hero2"><div class="h2-copy"><h1>Find a place to stay in Ethiopia</h1>
       <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
       <div id="heroSlot"></div>
-      <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Owners verified with a business licence</li></ul></div>
-      <figure class="h2-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure></div>
+      <div class="hero-chips2">${cities.slice(0, 6).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}</div>
+      <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Owners verified with a business licence</li></ul></div></div>
     ${withPhotos.length > 4 ? `<section class="featured"><h2><a href="#/s?photos=1" class="more">Featured stays ›</a></h2><div class="grid six">${withPhotos.slice(0, 6).map((l) => cardHtml(l, new URLSearchParams())).join('')}</div></section>` : ''}
     ${cities.map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid six">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}`;
 }
