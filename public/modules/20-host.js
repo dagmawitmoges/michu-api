@@ -222,6 +222,7 @@
         <div class="review-head"><span class="status ${REQ[r.status][1]}">${REQ[r.status][0]}</span> <b>${esc(r.name)}</b> · ☎ <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div>
         <p><b>${fmtDate(r.in)} – ${fmtDate(r.out)}</b> · ${r.guests} guest${r.guests > 1 ? 's' : ''} · sent ${new Date(r.createdAt).toLocaleDateString()}</p>
         ${r.message ? `<p class="sub">“${esc(r.message)}”</p>` : ''}
+        ${r.payment ? `<p class="sub"><b>Payment:</b> ${({ initiated: 'started, not finished', paid: 'paid', failed: 'failed', refunded: 'refunded', refund_pending: 'refund pending' })[r.payment.status] || r.payment.status} · ${Number(r.payment.amountEtb).toLocaleString()} birr${r.payment.provider === 'test' ? ' (test payment, not real money)' : ''}</p>` : ''}
         ${r.status === 'pending' ? `<div class="actions"><button class="btn" data-req="${r.id}" data-s="accepted">Accept</button><button class="btn ghost" data-req="${r.id}" data-s="declined">Decline</button></div>` : ''}
       </li>`).join('')}</ul>`;
   }
