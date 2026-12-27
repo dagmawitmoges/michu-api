@@ -320,3 +320,11 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
   @keyframes michuDrop { from { transform: translateY(-14px); opacity: .4; } to { transform: none; opacity: 1; } }
 }
 @media (max-width: 760px) { body.hp .hero-chips, body.hp .hero .sub { display: none; } }
+/* Fixed hero height so the search pill always sits across its bottom edge (never floats below it). */
+@media (min-width: 761px) {
+  body.hp .hero[data-v="full"] { height: 300px; min-height: 0; padding: 84px 48px 56px; box-sizing: border-box; }
+  body.hp .hero .sub { max-width: none; white-space: nowrap; }
+}
+@media (min-width: 761px) and (max-width: 1100px) { body.hp .hero .sub { display: none; } }
+@media (min-width: 761px) { body.hp:not(.scrolled) .top .search { grid-area: 1 / 1 / -1 / -1; top: 258px; } }
+@media (min-width: 761px) { body.hp .hero-photo figcaption { bottom: 62px; } }
