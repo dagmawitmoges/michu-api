@@ -283,57 +283,51 @@ h2 { font-size: 21px; margin: 34px 0 14px; letter-spacing: -.2px; }
 .menu[hidden]{display:none}
 .menu .navlink,.menu .linkbtn{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:6px;font-size:14px;color:var(--ink)}
 
-/* Home, desktop: a short photo hero with the header on top of it and the search pill resting on its bottom edge.
-   After scrolling past the hero, the header turns white and the search shrinks into it. Other pages keep the normal header. */
-@media (min-width: 761px) {
-  body.hp main { padding-top: 16px; }
-  body.hp .hero[data-v="full"] { min-height: 300px; margin: 0; padding: 92px 48px 70px; justify-content: center; text-align: center; }
-  body.hp .hero[data-v="full"] .hero-text { width: 100%; min-width: 0; }
-  body.hp .hero h1 { font-size: 46px; letter-spacing: -1.4px; margin: 0 0 10px; }
-  body.hp .hero .sub { margin: 0 auto 14px; max-width: 640px; font-size: 17px; }
-  body.hp .hero-chips { display: none; }
-  body.hp .hero-points { justify-content: center; font-size: 13px; }
-  body.hp .hero[data-v="full"]::after { background: linear-gradient(180deg, rgba(8,40,36,.55) 0%, rgba(8,40,36,.38) 45%, rgba(8,40,36,.62) 100%); }
-  body.hp .featured { margin-top: 64px; }
 
-  body.hp .top { position: absolute; top: 0; left: 0; right: 0; z-index: 30; background: transparent; border: 0; padding: 22px max(56px, calc((100vw - 1440px) / 2 + 56px)) 0; }
-  body.hp:not(.scrolled) .top .brand, body.hp:not(.scrolled) .top .brand b { color: #fff; }
-  body.hp:not(.scrolled) .top .nav .navlink, body.hp:not(.scrolled) .top .nav .linkbtn, body.hp:not(.scrolled) .top .nav #langBtn { color: #fff; }
-  body.hp:not(.scrolled) .top .menu .navlink, body.hp:not(.scrolled) .top .menu .linkbtn { color: var(--ink); }
-  body.hp:not(.scrolled) .top .nav .navlink:hover { background: rgba(255,255,255,.16); }
-  body.hp:not(.scrolled) .top .menubtn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.55); color: #fff; }
-  body.hp:not(.scrolled) .top .nav .btn { border-radius: 999px; }
+/* ---- Home: split hero. Headline and search on the left, the photo in an arched doorway on the right. ---- */
+@font-face { font-family: "Bricolage Grotesque"; src: url(/fonts/bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+h1, h2, .brand b { font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; }
+.hero2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; margin: 6px 0 14px; }
+.h2-copy { padding: 8px 0 8px 4px; min-width: 0; }
+.hero2 h1 { font-size: clamp(36px, 4.3vw, 58px); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; margin: 0 0 14px; color: var(--ink); max-width: 13em; }
+.hero2 .sub { margin: 0 0 22px; font-size: 17px; line-height: 1.5; color: var(--muted); max-width: 34em; }
+.hero2 .hero-points { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 18px 0 0; padding: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.hero2 .hero-points li::before { content: "✓ "; color: var(--accent); }
+.h2-photo { position: relative; margin: 0; height: 350px; border-radius: 999px 999px 26px 26px; overflow: hidden; justify-self: end; width: min(100%, 440px); background: #e9e6df; }
+.h2-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 55%; display: block; }
+.h2-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 16px 10px; font-size: 11px; color: #fff; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
 
-  body.hp .top .search { position: absolute; left: 50%; top: 280px; transform: translateX(-50%); width: min(940px, calc(100% - 112px)); max-width: none; grid-template-columns: 2.2fr 1fr 1fr .8fr auto; align-items: center; background: #fff; border: 0; border-radius: 999px; padding: 8px 10px 8px 14px; overflow: visible; box-shadow: 0 14px 38px rgba(0,0,0,.2); }
-  body.hp .top .seg { padding: 8px 20px; background: transparent; }
-  body.hp .top .seg:last-of-type { border-right: 0; }
-  body.hp .top .go { width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; align-self: center; }
-  body.hp .top .go span { display: none; }
+/* the search while it sits in the hero */
+.h2-copy .search { display: grid; grid-template-columns: 1fr 1fr .7fr auto; background: #fff; border: 1px solid #c9cdd0; border-radius: 16px; box-shadow: 0 8px 26px rgba(20,30,28,.09); padding: 0; overflow: hidden; max-width: 600px; }
+.h2-copy .search .seg { padding: 10px 16px; border: 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); background: #fff; }
+.h2-copy .search .seg.where { grid-column: 1 / -1; border-top: 0; border-right: 0; }
+.h2-copy .search .seg.guests { border-right: 0; }
+.h2-copy .search .seg span { font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.h2-copy .search .seg input { font-size: 15px; }
+.h2-copy .search .go { width: auto; height: auto; border-radius: 0; padding: 0 24px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; border-top: 1px solid var(--line); }
+.h2-copy .search .go svg { width: 18px; height: 18px; }
 
-  body.hp.scrolled .top { position: fixed; background: #fff; border-bottom: 1px solid var(--line); padding-top: 10px; padding-bottom: 10px; grid-template-columns: 1fr auto 1fr; grid-template-areas: "brand search nav"; align-items: center; animation: michuDrop .22s ease; }
-  body.hp.scrolled .top .nav { justify-self: end; }
-  body.hp.scrolled .top .search { position: static; transform: none; width: 420px; grid-template-columns: 1fr auto; padding: 4px 4px 4px 8px; border: 1px solid #c9cdd0; box-shadow: 0 2px 8px rgba(0,0,0,.08); justify-self: center; }
-  body.hp.scrolled .top .seg:not(.where) { display: none; }
-  body.hp.scrolled .top .seg.where { border: 0; padding: 4px 14px; }
-  body.hp.scrolled .top .seg.where span { display: none; }
-  body.hp.scrolled .top .go { width: 40px; height: 40px; }
-  @keyframes michuDrop { from { transform: translateY(-14px); opacity: .4; } to { transform: none; opacity: 1; } }
+/* the header on the home page stays put; after the hero scrolls away the search moves up into it as a small pill */
+body.hp .top { position: sticky; top: 0; z-index: 30; grid-template-columns: 1fr auto 1fr; grid-template-areas: "brand search nav"; padding: 12px 32px; border-bottom: 1px solid transparent; transition: border-color .2s; }
+body.hp.scrolled .top { border-bottom-color: var(--line); }
+body.hp .top .nav { justify-self: end; }
+body.hp .top .search { grid-area: search; width: 400px; max-width: 100%; grid-template-columns: 1fr auto; border: 1px solid #c9cdd0; border-radius: 999px; padding: 4px 4px 4px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.07); overflow: visible; }
+body.hp .top .seg:not(.where) { display: none; }
+body.hp .top .seg.where { border: 0; padding: 3px 12px; }
+body.hp .top .seg.where span { display: none; }
+body.hp .top .go { width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; align-self: center; }
+body.hp .top .go span { display: none; }
+body.hp .featured { margin-top: 18px; }
+
+@media (max-width: 860px) {
+  .hero2 { grid-template-columns: 1fr; gap: 18px; }
+  .h2-photo { order: -1; height: 200px; width: 100%; border-radius: 22px; justify-self: stretch; }
+  .h2-copy .search { max-width: none; }
+  body.hp .top { position: static; grid-template-columns: 1fr; grid-template-areas: "brand" "nav"; padding: 8px 14px; }
+  body.hp.scrolled .top { position: sticky; }
+  body.hp .top .search { width: auto; }
 }
-@media (max-width: 760px) { body.hp .hero-chips, body.hp .hero .sub { display: none; } }
-/* Fixed hero height so the search pill always sits across its bottom edge (never floats below it). */
-@media (min-width: 761px) {
-  body.hp .hero[data-v="full"] { height: 300px; min-height: 0; padding: 84px 48px 56px; box-sizing: border-box; }
-  body.hp .hero .sub { max-width: none; white-space: nowrap; }
-}
-@media (min-width: 761px) and (max-width: 1100px) { body.hp .hero .sub { display: none; } }
-@media (min-width: 761px) { body.hp:not(.scrolled) .top .search { grid-area: 1 / 1 / -1 / -1; top: 258px; } }
-@media (min-width: 761px) { body.hp .hero-photo figcaption { bottom: 14px; } }
-/* WayGO-style: the search pill sits in a white notch cut into the bottom of the hero. */
-@media (min-width: 761px) {
-  body.hp:not(.scrolled) .top .search { box-shadow: 0 0 0 12px #fff; top: 246px; width: min(900px, calc(100% - 140px)); }
-  body.hp .hero[data-v="full"] { height: 310px; border-radius: 28px; }
-  body.hp .hero[data-v="full"]::after { background: linear-gradient(180deg, rgba(40,22,10,.5) 0%, rgba(40,22,10,.28) 50%, rgba(40,22,10,.5) 100%); }
-  body.hp .hero[data-v="full"] { padding-bottom: 80px; }
-  body.hp .hero-photo figcaption { bottom: 14px; right: 18px; left: auto; }
-  body.hp .featured { margin-top: 56px; }
-}
+.h2-copy .search { margin: 0; flex: none; width: 100%; }
+.h2-copy .search .go { align-self: stretch; min-height: 0; }
+.hero2 h1 { max-width: 10.5em; }
+@media (max-width: 860px) { .h2-copy .search { grid-template-columns: 1fr 1fr; } .h2-copy .search .go { padding: 14px; justify-content: center; } .h2-copy .search .seg.guests { border-right: 1px solid var(--line); } }

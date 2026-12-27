@@ -3,7 +3,7 @@
 // Listing data © OpenStreetMap contributors (ODbL).
 const app = document.getElementById('app');
 // No inline handlers anywhere (the page's Content-Security-Policy forbids them).
-document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.hero-photo')) e.target.closest('.hero-photo').remove(); }, true);
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.h2-photo')) e.target.closest('.h2-photo').remove(); }, true);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-reload]')) location.reload(); });
 // Header menu: one button holds the account, trips, saved, help and language links.
 document.addEventListener('click', (e) => {
@@ -155,11 +155,11 @@ async function renderHome() {
   const { stats, withPhotos } = home;
   const ORDER = ['Addis Ababa', 'Hawassa', 'Adama', 'Bahir Dar', 'Gondar', 'Lalibela', 'Dire Dawa', 'Mekelle'];
   const cities = ORDER.map((n) => home.cities.find((c) => c.city === n)).filter(Boolean);
-  const art = `<figure class="hero-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure>`;
-  app.innerHTML = `<div class="hero" data-v="${HERO}"><div class="hero-text"><h1>Find a place to stay in Ethiopia</h1>
+  app.innerHTML = `<div class="hero2"><div class="h2-copy"><h1>Find a place to stay in Ethiopia</h1>
       <p class="sub">${stats.stays.toLocaleString()} hotels, apartments and guest houses across ${stats.towns} towns, from Addis Ababa to Lalibela.</p>
-      <div class="hero-chips"><span>Popular right now:</span>${cities.slice(0, 5).map((c) => `<a href="#/s?where=${encodeURIComponent(c.city)}">${esc(c.city)}</a>`).join('')}</div>
-      <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Owners verified with a business licence</li></ul></div>${art}</div>
+      <div id="heroSlot"></div>
+      <ul class="hero-points"><li>${stats.stays.toLocaleString()} places</li><li>${stats.towns} towns</li><li>Owners verified with a business licence</li></ul></div>
+      <figure class="h2-photo"><img src="/img/hero-kuriftu.jpg" alt="Evening terrace of a thatched-roof lodge with a view over the city lights" loading="eager"><figcaption>Photo courtesy of Kuriftu Resort &amp; Spa, Addis Ababa</figcaption></figure></div>
     ${withPhotos.length > 4 ? `<section class="featured"><h2><a href="#/s?photos=1" class="more">Featured stays ›</a></h2><div class="grid six">${withPhotos.slice(0, 6).map((l) => cardHtml(l, new URLSearchParams())).join('')}</div></section>` : ''}
     ${cities.map((c) => `<h2><a href="#/s?where=${encodeURIComponent(c.city)}" class="more">Stays in ${esc(c.city)} ›</a></h2><div class="grid six">${c.top.map((l) => cardHtml(l)).join('')}</div>`).join('')}`;
 }
@@ -292,13 +292,20 @@ async function renderRoom(id, q) {
   });
 }
 
-const homeBar = () => document.body.classList.toggle('scrolled', document.body.classList.contains('hp') && scrollY > 240);
+function placeSearch() {
+  const slot = document.getElementById('heroSlot'), top = document.querySelector('.top');
+  const home = document.body.classList.contains('hp') && slot;
+  const up = !home || scrollY > 330;
+  document.body.classList.toggle('scrolled', !!home && up);
+  const want = up ? top : slot;
+  if (form.parentElement !== want) up ? top.insertBefore(form, document.getElementById('nav')) : slot.appendChild(form);
+}
+const homeBar = placeSearch;
 addEventListener('scroll', homeBar, { passive: true });
 async function route() {
   const { route: r, q } = readState();
   syncForm(q);
   document.body.classList.toggle('hp', r === '/' || r === '');
-  document.body.classList.remove('scrolled');
   for (const m of Michu.routes) {
     const match = r.match(m.re);
     if (match) { await m.render(match, q); return done(r); }
@@ -313,6 +320,7 @@ async function route() {
 function done(r) {
   Michu.hooks.afterRender.forEach((h) => h(r));
   window.scrollTo(0, 0);
+  placeSearch();
 }
 Michu.route = route;
 
