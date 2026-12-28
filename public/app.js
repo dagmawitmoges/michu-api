@@ -123,10 +123,36 @@ form.addEventListener('submit', (e) => {
   for (const k of ['types', 'amenities', 'sort', 'contact', 'photos', 'priced', 'minPrice', 'maxPrice', 'lat', 'lng']) if (cur.get(k)) p.set(k, cur.get(k));
   Michu.go('/s', p);
 });
-form.elements.where.addEventListener('input', async (e) => {
-  const list = await api('/api/suggest?q=' + encodeURIComponent(e.target.value));
-  document.getElementById('suggest').innerHTML = list.map((s) => `<option value="${esc(s.label)}">${esc(s.hint)}</option>`).join('');
+// Suggestions: a dropdown we draw ourselves, so the town name and the number of stays always show together.
+const sugBox = document.getElementById('suggest'), whereInput = form.elements.where;
+let sugList = [], sugAt = -1, sugSeq = 0;
+const sugClose = () => { sugBox.hidden = true; whereInput.setAttribute('aria-expanded', 'false'); sugAt = -1; };
+function sugDraw() {
+  if (!sugList.length) return sugClose();
+  sugBox.innerHTML = sugList.map((s, i) => `<li role="option" data-i="${i}" class="${i === sugAt ? 'on' : ''}"><b>${esc(s.label)}</b><small>${s.kind === 'town' ? 'Town · ' : ''}${esc(s.hint)}</small></li>`).join('');
+  sugBox.hidden = false; whereInput.setAttribute('aria-expanded', 'true');
+}
+function sugPick(i) {
+  const s = sugList[i]; if (!s) return;
+  sugClose();
+  if (s.kind === 'stay') { whereInput.value = s.label; Michu.go('/rooms/' + s.id, new URLSearchParams()); return; }
+  whereInput.value = s.label; form.requestSubmit();
+}
+async function sugLoad() {
+  const seq = ++sugSeq;
+  try { const list = await api('/api/suggest?q=' + encodeURIComponent(whereInput.value)); if (seq === sugSeq && document.activeElement === whereInput) { sugList = list; sugAt = -1; sugDraw(); } } catch (e) { /* no suggestions */ }
+}
+whereInput.addEventListener('input', sugLoad);
+whereInput.addEventListener('focus', sugLoad);
+whereInput.addEventListener('blur', () => setTimeout(sugClose, 150));
+whereInput.addEventListener('keydown', (e) => {
+  if (sugBox.hidden || !sugList.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); sugAt = (sugAt + 1) % sugList.length; sugDraw(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); sugAt = (sugAt - 1 + sugList.length) % sugList.length; sugDraw(); }
+  else if (e.key === 'Enter' && sugAt >= 0) { e.preventDefault(); sugPick(sugAt); }
+  else if (e.key === 'Escape') sugClose();
 });
+sugBox.addEventListener('mousedown', (e) => { const li = e.target.closest('li'); if (li) { e.preventDefault(); sugPick(Number(li.dataset.i)); } });
 form.elements.in.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 form.elements.in.addEventListener('change', () => {
   const i = form.elements.in.value, o = form.elements.out;

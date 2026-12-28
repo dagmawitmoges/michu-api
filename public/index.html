@@ -22,8 +22,8 @@
     <form class="search" id="search" autocomplete="off">
       <label class="seg where">
         <span>Where</span>
-        <input name="where" placeholder="Search destinations" list="suggest">
-        <datalist id="suggest"></datalist>
+        <input name="where" placeholder="Search destinations" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+        <ul id="suggest" class="suggest" role="listbox" hidden></ul>
       </label>
       <label class="seg"><span>Check in</span><input type="date" name="in"></label>
       <label class="seg"><span>Check out</span><input type="date" name="out"></label>

@@ -51,7 +51,7 @@
       <p class="sub">An account lets you list a property, prove it is yours, answer booking requests and edit your listing later.</p>
       <form id="f" class="panel" autocomplete="on">${field('Your full name', 'name', 'text', 'autocomplete="name" maxlength="80"')}${field('Email', 'email', 'email', 'autocomplete="email" maxlength="120"')}
         ${field('Phone number', 'phone', 'tel', 'autocomplete="tel" placeholder="0911 234 567" maxlength="30"')}${field('Password <small class="sub">at least 10 characters</small>', 'password', 'password', 'autocomplete="new-password" minlength="10" maxlength="200"')}
-        <label class="check"><input type="checkbox" name="agree" required> I accept the <a href="#/terms" target="_blank">Terms</a> and the <a href="#/privacy" target="_blank">Privacy page</a>.</label>
+        <label class="check"><input type="checkbox" name="agree" required><span>I accept the <a href="#/terms" target="_blank">Terms</a> and the <a href="#/privacy" target="_blank">Privacy page</a>.</span></label>
         <button class="btn">Create account</button><p class="msg" id="msg" role="alert"></p></form>
       <p class="sub">Already have one? <a href="#/signin${q.get('next') ? '?next=' + encodeURIComponent(q.get('next')) : ''}">Sign in</a>.</p></div>`;
     app.querySelector('#f').addEventListener('submit', async (e) => {
