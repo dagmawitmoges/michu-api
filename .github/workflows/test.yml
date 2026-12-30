@@ -1,0 +1,31 @@
+# Runs every Michu test on each push and pull request. A red cross on GitHub means something broke: do not deploy it.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-and-api:
+    name: Unit and API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-db.js
+      - run: npm test
+
+  browser:
+    name: Browser tests (laptop and phone)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build-db.js
+      - run: npm run test:e2e

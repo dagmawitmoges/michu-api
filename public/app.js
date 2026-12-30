@@ -109,8 +109,15 @@ Michu.go = function go(route, params) {
   const qs = new URLSearchParams([...params].filter(([, v]) => v !== '' && v != null)).toString();
   location.hash = route + (qs ? '?' + qs : '');
 };
+// The search box is on screen before the app has loaded. On the first page shown, keep what the guest already typed.
+let firstSync = true;
 function syncForm(q) {
-  for (const k of ['where', 'in', 'out', 'guests']) form.elements[k].value = q.get(k) || (k === 'guests' ? 1 : '');
+  for (const k of ['where', 'in', 'out', 'guests']) {
+    const el = form.elements[k], v = q.get(k);
+    if (firstSync && !v && el.value !== el.defaultValue) continue;
+    el.value = v || (k === 'guests' ? 1 : '');
+  }
+  firstSync = false;
 }
 
 form.addEventListener('submit', (e) => {

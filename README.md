@@ -10,6 +10,25 @@ node server.js
 
 Then open http://localhost:5180
 
+## Tests
+
+```
+npm test            # unit + API tests (no install needed, about 10 seconds)
+npm install && npx playwright install chromium
+npm run test:e2e    # a real browser books a demo stay, on a laptop and a phone screen
+```
+
+Each test run starts its own Michu server on a free port with an empty, temporary data folder,
+so your real users, requests and photos are never touched. Payments are tested in test mode and
+against a fake Chapa server, so no money moves and no Chapa key is needed.
+
+- `test/unit/`: the shared helpers (`lib/context.js`) and the private-home filter.
+- `test/api/`: every route: search, accounts, bookings, double booking, payments and refunds,
+  owner listings, admin review, API v1 and security (private files, headers, bad input, sign-in).
+- `test/e2e/`: the guest journey in Chromium.
+
+GitHub runs all of them on every push (`.github/workflows/test.yml`). A red cross means do not deploy.
+
 ## Data
 
 The listings are real places from **OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0).
