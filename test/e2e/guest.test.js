@@ -79,7 +79,7 @@ describe('guest in a real browser', { skip: !playwright && 'Playwright is not in
       await form.locator('input[name=name]').fill('Liya Bekele');
       await form.locator('input[name=phone]').fill('0911000333');
       await form.locator('button.reserve').click();
-      await page.waitForFunction(() => document.querySelector('#requestMsg')?.textContent.trim().length > 0);
+      await page.waitForFunction(() => { const t = document.querySelector('#requestMsg')?.textContent.trim() || ''; return t && !/^Sending/.test(t); });
       assert.match(await page.locator('#requestMsg').innerText(), /check-in|check-out/i);
       assert.doesNotMatch(page.url(), /#\/request\//);
       await close();
