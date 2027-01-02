@@ -1,0 +1,37 @@
+# After the tests pass on main, Render deploys (render.yaml: autoDeployTrigger: checksPass).
+# This waits until the live site runs that exact commit, then checks that it works. A red cross here means the
+# deploy failed or the live site is broken: open the Render dashboard and look at the deploy log.
+name: Check live site
+
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      LIVE_URL: https://michu-api.onrender.com
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for Render to run this commit (up to 20 minutes)
+        run: |
+          for i in $(seq 1 40); do
+            live=$(curl -fsS --max-time 60 "$LIVE_URL/api/version" | node -pe 'JSON.parse(require("fs").readFileSync(0)).commit' 2>/dev/null || true)
+            echo "Try $i: live commit is ${live:-unknown}, waiting for $COMMIT"
+            if [ "$live" = "$COMMIT" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::Render did not deploy $COMMIT within 20 minutes. Check the Render dashboard."
+          exit 1
+      - run: npm run test:live

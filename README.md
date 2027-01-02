@@ -29,6 +29,17 @@ against a fake Chapa server, so no money moves and no Chapa key is needed.
 
 GitHub runs all of them on every push (`.github/workflows/test.yml`). A red cross means do not deploy.
 
+## Deploying (CI/CD)
+
+1. Push to `main`. GitHub runs the tests.
+2. Render deploys only if they pass (`autoDeployTrigger: checksPass` in `render.yaml`, or in the Render
+   dashboard: Settings → Auto-Deploy → *After CI Checks Pass*).
+3. **Check live site** (`.github/workflows/live-check.yml`) waits until the live site runs that commit
+   (`/api/version`), then checks it read-only: pages, search, API, private files. Run it by hand from the
+   Actions tab, or locally with `LIVE_URL=https://michu-api.onrender.com npm run test:live`.
+
+Put `[skip render]` in a commit message to push without deploying.
+
 ## Data
 
 The listings are real places from **OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0).
