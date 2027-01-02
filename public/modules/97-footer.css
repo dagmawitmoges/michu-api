@@ -1,0 +1,13 @@
+.foot.rich { text-align: left; padding: 44px 32px 22px; background: #f7f8f6; color: var(--muted); font-size: 14px; margin-top: 30px; }
+.ft-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1240px; margin: 0 auto; }
+.ft-logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.ft-logo b { color: var(--teal-dark); font-weight: 800; font-size: 22px; letter-spacing: -.8px; }
+.ft-brand p { margin: 12px 0 0; line-height: 1.55; max-width: 26em; }
+.ft-made { font-weight: 600; color: var(--ink); }
+.foot.rich nav { display: flex; flex-direction: column; gap: 9px; }
+.foot.rich h3 { margin: 4px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+.foot.rich nav a { color: var(--muted); text-decoration: none; }
+.foot.rich nav a:hover { color: var(--ink); text-decoration: underline; }
+.ft-bottom { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; max-width: 1240px; margin: 32px auto 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.ft-old a { color: inherit; }
+@media (max-width: 860px) { .ft-cols { grid-template-columns: 1fr 1fr; } .ft-brand { grid-column: 1 / -1; } .foot.rich { padding: 32px 18px 18px; } }
