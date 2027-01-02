@@ -56,8 +56,9 @@ describe('guest in a real browser', { skip: !playwright && 'Playwright is not in
       const form = page.locator('#requestForm');
       await form.waitFor();
       const inD = addDays(today(), size === 'phone' ? 60 : 40);
-      await form.locator('input[name=in]').fill(inD);
-      await form.locator('input[name=out]').fill(addDays(inD, 2));
+      const keys = (d) => { const [y, m, dd] = d.split('-'); return m + dd + y; };
+      await form.locator('input[name=in]').click(); await page.keyboard.type(keys(inD));
+      await form.locator('input[name=out]').click(); await page.keyboard.type(keys(addDays(inD, 2)));
       await form.locator('input[name=guests]').fill('2');
       await form.locator('input[name=name]').fill('Liya Bekele');
       await form.locator('input[name=phone]').fill(size === 'phone' ? '0911000111' : '0911000222');
@@ -67,6 +68,23 @@ describe('guest in a real browser', { skip: !playwright && 'Playwright is not in
       await done.waitFor();
       assert.match(await done.innerText(), /RQ[0-9A-F]+/);
       assert.deepEqual(errors, []);
+      await close();
+    });
+
+    test(`${size}: dates can be typed with the keyboard in the empty "Add date" boxes`, async () => {
+      const { page, close } = await open(size, '#/rooms/hdemo1');
+      const form = page.locator('#requestForm');
+      await form.waitFor();
+      const inD = addDays(today(), size === 'phone' ? 80 : 70), outD = addDays(inD, 2);
+      const keys = (d) => { const [y, m, dd] = d.split('-'); return m + dd + y; };
+      await form.locator('input[name=in]').click();
+      await page.keyboard.type(keys(inD));
+      // Reach check-out by keyboard focus (no click), as someone using Tab would.
+      await form.locator('input[name=out]').focus();
+      await page.waitForTimeout(50);
+      await page.keyboard.type(keys(outD));
+      assert.equal(await form.locator('input[name=in]').inputValue(), inD);
+      assert.equal(await form.locator('input[name=out]').inputValue(), outD);
       await close();
     });
 
@@ -97,6 +115,21 @@ describe('guest in a real browser', { skip: !playwright && 'Playwright is not in
     await page.locator('#app h2, #app .card').first().waitFor();
     assert.equal(await page.inputValue('input[name=where]'), 'Bahir Dar');
     await ctx.close();
+  });
+
+  test('phone: the header is one row and the ⋯ menu can be seen and used', async () => {
+    const { page, close } = await open('phone');
+    await page.locator('#app h2').first().waitFor();
+    const brand = await page.locator('.top .brand').boundingBox(), more = await page.locator('#menuBtn').boundingBox();
+    assert.ok(Math.abs(brand.y + brand.height / 2 - (more.y + more.height / 2)) < 12, 'logo and ⋯ are on the same row');
+    await page.click('#menuBtn');
+    const item = page.locator('#menu .menu-main a');
+    const box = await item.boundingBox();
+    const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#menu'), [box.x + box.width / 2, box.y + box.height / 2]);
+    assert.ok(onTop, 'the menu is visible, not cut off');
+    await item.click();
+    await page.waitForURL(/#\/host/);
+    await close();
   });
 
   test('an unknown address shows "Page not found"', async () => {

@@ -1,4 +1,4 @@
-.foot.rich { text-align: left; padding: 44px 32px 22px; background: #f7f8f6; color: var(--muted); font-size: 14px; margin-top: 30px; }
+.foot.rich { text-align: left; padding: 44px 32px 22px; background: #f7f8f6; color: var(--muted); font-size: 14px; margin-top: 0; }
 .ft-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1240px; margin: 0 auto; }
 .ft-logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 .ft-logo b { color: var(--teal-dark); font-weight: 800; font-size: 22px; letter-spacing: -.8px; }

@@ -171,8 +171,8 @@ const keep = (q) => new URLSearchParams([...q].filter(([k]) => ['in', 'out', 'gu
 Michu.cardHtml = function cardHtml(l, q = new URLSearchParams()) {
   return `<a class="card" href="#/rooms/${l.id}?${keep(q)}" data-id="${l.id}">
     <div class="photo">${photo(l)}${l.stars && !l.owner ? `<span class="badge">${stars(l.stars)}</span>` : ''}${l.photoCount > 1 ? `<span class="count">${l.photoCount} photos</span>` : ''}${run('cardPhoto', l)}</div>
-    <div class="row"><b>${esc(l.type)} in ${esc(l.city)}</b></div>
-    <div class="meta">${esc(l.title)}</div>
+    <div class="row"><b>${esc(l.title)}</b></div>
+    <div class="meta">${esc(l.type)} in ${esc(l.city)}</div>
     ${l.nameAm ? `<div class="meta am">${esc(l.nameAm)}</div>` : ''}
     ${run('cardBody', l)}
     ${l.priceEtb ? `<div class="price"><b>${birr(l.priceEtb)}</b> night</div>` : `${l.estPriceEtb ? `<div class="price est">~${birr(l.estPriceEtb)} <small>night, estimate</small></div>` : ''}<div class="meta">${l.hasContact ? (l.phone ? '☎ Phone listed' : l.website ? '🌐 Website listed' : '✉ Email listed') : 'No contact details yet'}</div>`}
@@ -372,7 +372,7 @@ Michu.route = route;
     const t = document.createElement('template'); t.innerHTML = run('nav');
     const pinned = [], more = [];
     for (const el of t.content.children) (el.hasAttribute('data-pin') || el.id === 'acct' ? pinned : more).push(el.outerHTML);
-    document.getElementById('nav').innerHTML = `<div class="links">${pinned.join('')}</div>${run('navMain')}<button type="button" class="menubtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button><div class="menu" id="menu" hidden>${more.join('')}</div>`;
+    document.getElementById('nav').innerHTML = `<div class="links">${pinned.join('')}</div>${run('navMain')}<button type="button" class="menubtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button><div class="menu" id="menu" hidden><div class="menu-main">${run('navMain')}</div>${more.join('')}</div>`;
   }
   window.addEventListener('hashchange', route);
   route();

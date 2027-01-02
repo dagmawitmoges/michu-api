@@ -64,13 +64,22 @@
     document.title = 'Michu · Hotels, apartments and guest houses in Ethiopia';
     const home = await api('/api/home');
     const { stats } = home;
-    const cities = ORDER.map((n) => home.cities.find((c) => c.city === n)).filter(Boolean);
-    for (const c of home.cities) if (!cities.includes(c) && cities.length < 9) cities.push(c);
+    // Only towns with a real photo (a town photo or a stay's photo), so no tile falls back to the drawing.
+    const hasPhoto = (c) => c.photo || c.top.some((l) => l.photos && l.photos.length);
+    const cities = ORDER.map((n) => home.cities.find((c) => c.city === n)).filter((c) => c && hasPhoto(c)).slice(0, 9);
+    for (const c of home.cities) if (!cities.includes(c) && cities.length < 9 && hasPhoto(c)) cities.push(c);
     if (cities.length < 9) cities.length = Math.min(cities.length, 5); // 1 big tile + 4 or + 8 keeps the grid full
     const seen = new Set();
     const withPhoto = (l) => l.photos && l.photos.length;
     const spot = unique(home.withPhotos.filter(withPhoto), seen).slice(0, 5);
-    const popular = unique([...home.withPhotos, ...home.cities.flatMap((c) => c.top)].filter(withPhoto), seen).slice(0, 10);
+    const pool = unique([...home.withPhotos, ...home.cities.flatMap((c) => c.top)].filter(withPhoto), seen);
+    // Take turns between towns (one from each, then the next round), so one town never fills the row.
+    const byTown = new Map();
+    for (const l of pool) { if (!byTown.has(l.city)) byTown.set(l.city, []); byTown.get(l.city).push(l); }
+    const popular = [];
+    for (let round = 0; popular.length < 10 && [...byTown.values()].some((q) => q.length > round); round++) {
+      for (const q of byTown.values()) if (q[round] && popular.length < 10) popular.push(q[round]);
+    }
     const collage = cities.filter((c) => c.photo).slice(0, 3).map((c) => ({ ...c, fb: (c.top.find((l) => l.photos && l.photos.length) || { photos: [{ src: '' }] }).photos[0].src }));
 
     app.innerHTML = `<div class="hero3">
@@ -128,8 +137,19 @@
       if (inp.value && inp.type !== 'date') inp.type = 'date';
       if (inp.dataset.pretty) return;
       inp.dataset.pretty = '1';
-      const asText = () => { if (!inp.value) { inp.type = 'text'; inp.placeholder = 'Add date'; } };
-      inp.addEventListener('focus', () => { if (inp.type !== 'date') { inp.type = 'date'; try { inp.showPicker(); } catch (e) { /* not allowed here */ } } });
+      let swapping = false;
+      const asText = () => { if (!inp.value && !swapping) { inp.type = 'text'; inp.placeholder = 'Add date'; } };
+      // Switch to a date box before it takes focus (on press). Switching while it already has focus leaves
+      // Chrome's date box deaf to typing, so a typed date was lost and the booking form said it was missing.
+      const toDate = () => { if (inp.type !== 'date') inp.type = 'date'; };
+      inp.addEventListener('pointerdown', toDate);
+      inp.addEventListener('click', () => { if (!inp.value) try { inp.showPicker(); } catch (e) { /* not allowed here */ } });
+      inp.addEventListener('focus', () => {
+        if (inp.type === 'date') return;
+        // Reached with the keyboard (Tab): switch, then focus it again so typing works.
+        swapping = true; toDate();
+        setTimeout(() => { inp.blur(); inp.focus(); swapping = false; }, 0);
+      });
       inp.addEventListener('blur', asText);
       asText();
     });

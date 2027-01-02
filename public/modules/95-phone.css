@@ -22,3 +22,18 @@ html, body { overflow-x: hidden; }
   .host, .host.wide { padding-left: 16px; padding-right: 16px; }
   .pay, .panel { max-width: 100%; box-sizing: border-box; }
 }
+
+/* Phone header on one row: "List your property" moves into the ⋯ menu. */
+.menu-main { display: none; }
+@media (max-width: 760px) {
+  /* The ⋯ menu hangs below the header; clipping the header hid it on phones. Side scrolling is already stopped on html/body. */
+  .top { overflow: visible; }
+}
+@media (max-width: 600px) {
+  .top { grid-template-columns: auto 1fr; grid-template-areas: "brand nav" "search search"; }
+  body.hp .top { grid-template-columns: auto 1fr; grid-template-areas: "brand nav"; }
+  .top .nav { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
+  .top .nav > .btn { display: none; }
+  .menu .menu-main { display: block; border-bottom: 1px solid var(--line); margin-bottom: 4px; padding-bottom: 6px; }
+  .menu .menu-main .btn { display: block; margin: 0; text-align: center; }
+}
